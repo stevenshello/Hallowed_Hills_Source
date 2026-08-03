@@ -1,0 +1,8 @@
+HH solos-jointroll image patch
+
+Added/updated images:
+- joint_roller.png
+- rolling_paper.png
+- joint.png
+
+Install this if your inventory shows blank icons for joint rolling items.

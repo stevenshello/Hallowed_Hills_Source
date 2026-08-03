@@ -1,0 +1,323 @@
+local QBCore = exports['qb-core']:GetCoreObject()
+local PlayerData = {}
+local isDead = false
+local deathCause = nil
+local stage = 0 -- 0=alive, 1=incapacitated, 2=flatpack, 3=can respawn
+local stageTimer = 15 -- seconds per stage for testing
+local currentTimer = 0
+local countdownText = ""
+
+-- Player loaded sync
+RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
+    PlayerData = QBCore.Functions.GetPlayerData()
+end)
+
+-- Cause mapping
+local function TranslateCauseHash(hash)
+    local cfg = {
+        [GetHashKey('WEAPON_UNARMED')] = 'melee',
+        [GetHashKey('WEAPON_KNIFE')] = 'melee',
+        [GetHashKey('WEAPON_BOTTLE')] = 'melee',
+        [GetHashKey('WEAPON_PISTOL')] = 'gunshot'
+    }
+    return cfg[hash] or 'gunshot'
+end
+
+-- Death monitor with stages
+CreateThread(function()
+    while true do
+        Wait(1000)
+        local ped = PlayerPedId()
+        if not isDead and IsEntityDead(ped) then
+            isDead = true
+            stage = 1
+            deathCause = TranslateCauseHash(GetPedCauseOfDeath(ped))
+            TriggerServerEvent('qb-ems:server:StoreDeathCause', deathCause)
+            PlayDeathAnim()
+
+            -- Stage 1: INCAPACITATED
+            SetEntityInvincible(ped, true)
+            FreezeEntityPosition(ped, true)
+            ClearPedTasksImmediately(ped)
+            SetPlayerCanDoDriveBy(PlayerId(), false)
+            SetPedCanSwitchWeapon(ped, false)
+
+            currentTimer = stageTimer
+            while currentTimer > 0 do
+                countdownText = "You are incapacitated for " .. currentTimer .. " seconds"
+                Wait(1000)
+                currentTimer = currentTimer - 1
+            end
+            countdownText = ""
+
+            -- Stage 2: FLATPACK
+            stage = 2
+            currentTimer = stageTimer
+            while currentTimer > 0 do
+                countdownText = "You will bleed out in " .. currentTimer .. " seconds"
+                Wait(1000)
+                currentTimer = currentTimer - 1
+            end
+            countdownText = ""
+
+            -- Stage 3: RESPAWN
+            stage = 3
+            FreezeEntityPosition(ped, false)
+            SetEntityInvincible(ped, false)
+
+            -- Auto forced respawn after 15s
+            CreateThread(function()
+                local timer = 15
+                while timer > 0 and stage == 3 do
+                    Wait(1000)
+                    timer = timer - 1
+                end
+                if stage == 3 then
+                    stage = 0
+                    TriggerServerEvent('qb-ems:server:ClearDeathCause')
+                    TriggerServerEvent('hospital:server:WipeInventory')
+                    Wait(250)
+                    TriggerEvent('hospital:client:SendToHospital', 'pillbox', false)
+                end
+            end)
+
+        elseif isDead and not IsEntityDead(ped) and stage ~= 3 then
+            -- Revived normally
+            isDead = false
+            stage = 0
+            deathCause = nil
+            TriggerServerEvent('qb-ems:server:ClearDeathCause')
+            SetPlayerCanDoDriveBy(PlayerId(), true)
+            SetPedCanSwitchWeapon(ped, true)
+            FreezeEntityPosition(ped, false)
+            SetEntityInvincible(ped, false)
+        end
+    end
+end)
+
+-- Draw countdown text at bottom of screen
+CreateThread(function()
+    while true do
+        Wait(0)
+        if countdownText ~= "" then
+            SetTextFont(4)
+            SetTextProportional(1)
+            SetTextScale(0.6, 0.6) -- bigger text
+            SetTextCentre(true)
+            SetTextColour(255, 255, 255, 255)
+            SetTextDropshadow(0, 0, 0, 0, 255)
+            SetTextOutline()
+            BeginTextCommandDisplayText("STRING")
+            AddTextComponentSubstringPlayerName(countdownText)
+            EndTextCommandDisplayText(0.5, 0.95) -- bottom of screen
+        else
+            Wait(500)
+        end
+    end
+end)
+
+-- Press [E] to respawn
+CreateThread(function()
+    while true do
+        Wait(0)
+        if stage == 3 then
+            local ped = PlayerPedId()
+            DisableControlAction(0, 24, true)
+            DisableControlAction(0, 25, true)
+            DisableControlAction(0, 21, true)
+            DisableControlAction(0, 22, true)
+            DisableControlAction(0, 75, true)
+
+            local coords = GetEntityCoords(ped)
+            DrawText3D(coords.x, coords.y, coords.z + 1.0, "[E] Respawn")
+
+            if IsControlJustPressed(0, 38) then
+                stage = 0
+                isDead = false
+                deathCause = nil
+                TriggerServerEvent('qb-ems:server:ClearDeathCause')
+                TriggerServerEvent('hospital:server:WipeInventory')
+                Wait(250)
+                TriggerEvent('hospital:client:SendToHospital', 'pillbox', false)
+            end
+        end
+    end
+end)
+
+-- 3D text helper
+function DrawText3D(x, y, z, text)
+    local onScreen,_x,_y=World3dToScreen2d(x, y, z)
+    if onScreen then
+        SetTextScale(0.35, 0.35)
+        SetTextFont(4)
+        SetTextProportional(1)
+        SetTextCentre(true)
+        SetTextColour(255, 255, 255, 215)
+        SetTextDropshadow(0, 0, 0, 0, 55)
+        BeginTextCommandDisplayText("STRING")
+        AddTextComponentSubstringPlayerName(text)
+        EndTextCommandDisplayText(_x,_y)
+    end
+end
+
+-- Death animation
+function PlayDeathAnim()
+    local ped = PlayerPedId()
+    local dict = Config.Anim and Config.Anim.dead_dict or "missfam6"
+    local anim = Config.Anim and Config.Anim.dead_anim or "dead_idle"
+    RequestAnimDict(dict)
+    local ticks = 0
+    while not HasAnimDictLoaded(dict) and ticks < 100 do
+        Wait(50)
+        ticks = ticks + 1
+    end
+    if HasAnimDictLoaded(dict) then
+        TaskPlayAnim(ped, dict, anim, 8.0, -8.0, -1, 1, 0, false, false, false)
+    end
+
+    CreateThread(function()
+        while isDead do
+            Wait(30000)
+            if DoesEntityExist(ped) and IsEntityDead(ped) and HasAnimDictLoaded(dict) then
+                TaskPlayAnim(ped, dict, anim, 8.0, -8.0, -1, 1, 0, false, false, false)
+            else
+                break
+            end
+        end
+    end)
+end
+
+-- /checkpulse
+RegisterCommand("checkpulse", function(source, args)
+    local targetId = tonumber(args[1])
+    if not targetId then
+        QBCore.Functions.Notify("Usage: /checkpulse [serverId]", "error")
+        return
+    end
+    TriggerServerEvent('qb-ems:server:RequestDeathCause', targetId)
+end)
+
+RegisterNetEvent('qb-ems:client:ShowDeathCause', function(cause)
+    if cause and cause ~= "" then
+        QBCore.Functions.Notify("Pulse: weak. Cause: " .. cause, "success")
+    else
+        QBCore.Functions.Notify("No pulse/cause data found.", "error")
+    end
+end)
+
+-- Use defib
+RegisterNetEvent('qb-ems:client:UseDefib', function()
+    local ped = PlayerPedId()
+    QBCore.Functions.Progressbar("defib_use", "Using defibrillator...", 4000, false, true, {
+        disableMovement = false,
+        disableCarMovement = false,
+        disableMouse = false,
+        disableCombat = true,
+    }, {}, {}, {}, function()
+        TriggerServerEvent('qb-ems:server:AttemptRevive', NetworkGetNetworkIdFromEntity(ped))
+    end, function()
+        QBCore.Functions.Notify("Cancelled", "error")
+    end)
+end)
+
+-- Revive player
+RegisterNetEvent('hospital:client:Revive', function()
+    local ped = PlayerPedId()
+
+    -- If the player is NOT dead and we are not in our EMS dead state, treat this as a simple heal (txAdmin heal)
+    if (not IsPedDeadOrDying(ped, true)) and (not isDead) and (stage == 0) then
+        -- simple heal: do not resurrect, teleport, or change position/vehicle state
+        SetEntityHealth(ped, 200)
+        SetPedArmour(ped, 0)
+        ClearPedBloodDamage(ped)
+        ResetPedVisibleDamage(ped)
+        QBCore.Functions.Notify('You have been healed', 'success')
+        return
+    end
+
+    -- Store current position and vehicle state BEFORE any operations
+    local currentPos = GetEntityCoords(ped)
+    local currentHeading = GetEntityHeading(ped)
+    local vehicle = GetVehiclePedIsIn(ped, false)
+    local wasInVehicle = false
+    local vehicleSeat = -1
+
+    -- Check if player is in a vehicle and store seat information
+    if vehicle ~= 0 then
+        wasInVehicle = true
+        for i = -1, 2 do
+            if GetPedInVehicleSeat(vehicle, i) == ped then
+                vehicleSeat = i
+                break
+            end
+        end
+    end
+
+    -- Force reset all death states immediately
+    isDead = false
+    stage = 0
+    deathCause = nil
+
+    -- Set player states BEFORE any other operations
+    SetPlayerCanDoDriveBy(PlayerId(), true)
+    SetPedCanSwitchWeapon(ped, true)
+    SetEntityInvincible(ped, false)
+    FreezeEntityPosition(ped, false)
+
+    if wasInVehicle and vehicle ~= 0 and vehicleSeat ~= -1 then
+        -- Player is properly seated in vehicle - revive in place (don't move them)
+        SetEntityHealth(ped, 200)
+        SetPedArmour(ped, 0)
+        ClearPedBloodDamage(ped)
+        ResetPedVisibleDamage(ped)
+        -- Do not change coords to avoid ejecting from vehicle
+    else
+        -- Player is not in a vehicle - use standard revival (resurrect at current pos)
+        NetworkResurrectLocalPlayer(currentPos.x, currentPos.y, currentPos.z, currentHeading, true, false)
+        SetEntityHealth(ped, 200)
+        SetPedArmour(ped, 0)
+        ClearPedBloodDamage(ped)
+        ResetPedVisibleDamage(ped)
+    end
+
+    TriggerServerEvent('hospital:server:RelieveHunger', 50) -- Relieve 50 hunger points on revive
+    TriggerServerEvent('hospital:server:RelieveThirst', 50) -- Relieve 50 thirst points on revive
+    TriggerServerEvent('hospital:server:RelieveStress', 75) -- Relieve 75 stress points on revive (more than hunger/thirst)
+    TriggerServerEvent('qb-ems:server:ClearDeathCause')
+
+    QBCore.Functions.Notify('You have been revived', 'success')
+end)
+-- Send to hospital
+RegisterNetEvent('hospital:client:SendToHospital', function(hospital, skipFade)
+    local ped = PlayerPedId()
+    local coords = vector3(308.32, -592.58, 43.28)
+    local heading = 70.0
+
+    if not skipFade then
+        DoScreenFadeOut(1000)
+        Wait(1500)
+    end
+
+    Wait(300)
+    NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, heading, true, false)
+    SetEntityCoords(ped, coords.x, coords.y, coords.z)
+    SetEntityHeading(ped, heading)
+    ClearPedTasksImmediately(ped)
+    SetEntityHealth(ped, 200)
+    SetPedArmour(ped, 0)
+    ClearPedBloodDamage(ped)
+    ResetPedVisibleDamage(ped)
+    TriggerServerEvent('hospital:server:SetFoodAndWater', 100, 100)
+    TriggerServerEvent('qb-ems:server:ClearDeathCause')
+
+    isDead = false
+    stage = 0
+    deathCause = nil
+    SetPlayerCanDoDriveBy(PlayerId(), true)
+    SetPedCanSwitchWeapon(ped, true)
+    FreezeEntityPosition(ped, false)
+    SetEntityInvincible(ped, false)
+
+    if not skipFade then DoScreenFadeIn(1000) end
+    pcall(function() TriggerEvent('qb-clothing:client:LoadPlayerSkin') end)
+end)

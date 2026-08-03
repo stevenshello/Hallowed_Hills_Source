@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drug Test System</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            display: none;
+        }
+
+        .container {
+            background: #2c3e50;
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(52, 152, 219, 0.5);
+            width: 400px;
+            transition: all 0.3s ease;
+        }
+
+        .header {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #3498db;
+            text-transform: uppercase;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        /* Player Selection Mode */
+        .player-selection {
+            display: block;
+        }
+
+        .instruction {
+            font-size: 16px;
+            margin-bottom: 20px;
+            color: #bdc3c7;
+            line-height: 1.5;
+        }
+
+        .players-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border: 1px solid #34495e;
+            border-radius: 5px;
+            background: #34495e;
+        }
+
+        .player-item {
+            padding: 10px;
+            border-bottom: 1px solid #2c3e50;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .player-item:hover {
+            background: #3498db;
+            color: #2c3e50;
+        }
+
+        .player-item:last-child {
+            border-bottom: none;
+        }
+
+        .player-name {
+            font-weight: bold;
+        }
+
+        .player-id {
+            color: #bdc3c7;
+            font-size: 12px;
+        }
+
+        .no-players {
+            padding: 20px;
+            color: #e74c3c;
+            font-style: italic;
+        }
+
+        /* Test Results Mode */
+        .test-results {
+            display: none;
+        }
+
+        .drug-level-display {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #ecf0f1;
+        }
+
+        .drug-status {
+            font-size: 18px;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 5px;
+            background: #34495e;
+            font-weight: bold;
+        }
+
+        .status-negative {
+            background: #27ae60;
+            color: white;
+        }
+
+        .status-trace {
+            background: #f1c40f;
+            color: #2c3e50;
+        }
+
+        .status-low {
+            background: #2ecc71;
+            color: #2c3e50;
+        }
+
+        .status-moderate {
+            background: #f39c12;
+            color: white;
+        }
+
+        .status-high {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .status-extreme {
+            background: #9b59b6;
+            color: white;
+        }
+
+        .drug-name {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #bdc3c7;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        /* Hidden state */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">Drug Test System</div>
+        
+        <!-- Player Selection Mode -->
+        <div class="player-selection" id="playerSelection">
+            <div class="instruction">
+                Select a nearby suspect to perform a drug test.<br>
+                <span style="font-size: 12px; color: #7f8c8d;">Only visible to law enforcement</span>
+            </div>
+            
+            <div class="players-list" id="playersList">
+                <div class="no-players">No players nearby</div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="getClosestPlayers()">Refresh List</button>
+                <button class="btn btn-danger" onclick="closeDrugTest()">Close</button>
+            </div>
+        </div>
+        
+        <!-- Test Results Mode -->
+        <div class="test-results" id="testResults">
+            <div class="drug-level-display" id="drugLevel">00%</div>
+            
+            <div class="drug-name" id="drugName">No Drugs Detected</div>
+            
+            <div class="drug-status" id="drugStatus">
+                <span id="statusText">NEGATIVE</span>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="backToSelection()">Back to Selection</button>
+                <button class="btn btn-danger" onclick="closeDrugTest()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'selection'; // 'selection' or 'results'
+        let selectedPlayer = null;
+
+        // Safety check to ensure NUI is properly loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Drug Test System UI loaded successfully');
+        });
+
+        window.addEventListener('message', function(event) {
+            try {
+                if (event.data.action === 'openDrugTestKit') {
+                    showPlayerSelection();
+                    getClosestPlayers();
+                } else if (event.data.action === 'setClosestPlayers') {
+                    setClosestPlayers(event.data.players);
+                } else if (event.data.action === 'showDrugTest') {
+                    showTestResults(event.data.level, event.data.drug, event.data.status);
+                } else if (event.data.action === 'close') {
+                    hideDrugTest();
+                }
+            } catch (error) {
+                console.error('Error in drug test UI:', error);
+                // Fallback: close UI if error occurs
+                hideDrugTest();
+            }
+        });
+
+        function showPlayerSelection() {
+            currentMode = 'selection';
+            document.getElementById('playerSelection').style.display = 'block';
+            document.getElementById('testResults').style.display = 'none';
+            document.body.style.display = 'flex';
+        }
+
+        function showTestResults(level, drug, status) {
+            currentMode = 'results';
+            document.getElementById('playerSelection').style.display = 'none';
+            document.getElementById('testResults').style.display = 'block';
+            document.body.style.display = 'flex';
+            
+            const levelDisplay = document.getElementById('drugLevel');
+            const drugName = document.getElementById('drugName');
+            const statusText = document.getElementById('statusText');
+            const statusDiv = document.getElementById('drugStatus');
+            
+            levelDisplay.textContent = level + '%';
+            
+            if (drug && drug !== 'None') {
+                drugName.textContent = 'Drug: ' + drug;
+            } else {
+                drugName.textContent = 'No Drugs Detected';
+            }
+            
+            statusText.textContent = status || 'NEGATIVE';
+            
+            // Remove all status classes
+            statusDiv.classList.remove('status-negative', 'status-trace', 'status-low', 'status-moderate', 'status-high', 'status-extreme');
+            
+            // Add appropriate status class
+            if (status === 'NEGATIVE') {
+                statusDiv.classList.add('status-negative');
+            } else if (status === 'TRACE') {
+                statusDiv.classList.add('status-trace');
+            } else if (status === 'LOW') {
+                statusDiv.classList.add('status-low');
+            } else if (status === 'MODERATE') {
+                statusDiv.classList.add('status-moderate');
+            } else if (status === 'HIGH') {
+                statusDiv.classList.add('status-high');
+            } else if (status === 'EXTREME') {
+                statusDiv.classList.add('status-extreme');
+            }
+        }
+
+        function hideDrugTest() {
+            document.body.style.display = 'none';
+            selectedPlayer = null;
+            currentMode = 'selection';
+        }
+
+        function backToSelection() {
+            showPlayerSelection();
+            getClosestPlayers();
+        }
+
+        function getClosestPlayers() {
+            fetch(`https://${GetParentResourceName()}/drug_effects:client:getClosestPlayers`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+        }
+
+        function setClosestPlayers(players) {
+            const playersList = document.getElementById('playersList');
+            playersList.innerHTML = '';
+            
+            if (players.length === 0) {
+                playersList.innerHTML = '<div class="no-players">No players nearby</div>';
+                return;
+            }
+            
+            players.forEach(player => {
+                const playerItem = document.createElement('div');
+                playerItem.className = 'player-item';
+                playerItem.innerHTML = `
+                    <div>
+                        <div class="player-name">${player.text}</div>
+                        <div class="player-id">ID: ${player.value}</div>
+                    </div>
+                    <button class="btn btn-primary" onclick="selectPlayer('${player.value}', '${player.text}')">Test</button>
+                `;
+                playersList.appendChild(playerItem);
+            });
+        }
+
+        function selectPlayer(playerId, playerName) {
+            selectedPlayer = {
+                id: playerId,
+                name: playerName
+            };
+            
+            // Perform the drug test
+            fetch(`https://${GetParentResourceName()}/drug_effects:client:performDrugTest`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    target: playerId
+                })
+            });
+        }
+
+        function closeDrugTest() {
+            fetch(`https://${GetParentResourceName()}/drug_effects:client:closeDrugTestKit`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+        }
+
+        // Handle escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeDrugTest();
+            }
+        });
+    </script>
+</body>
+</html>

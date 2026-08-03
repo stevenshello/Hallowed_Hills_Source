@@ -1,0 +1,70 @@
+-- Wait for dependencies to be ready before initializing
+Citizen.CreateThread(function()
+    -- Wait for qb-core to be fully loaded
+    while not QBCore do
+        Citizen.Wait(100)
+        QBCore = exports['qb-core']:GetCoreObject()
+    end
+    
+    -- Wait for ox_lib to be ready
+    while not exports['ox_lib'] do
+        Citizen.Wait(100)
+    end
+    
+    print("^2[HH_talenttree Client]^7 All dependencies loaded, initializing...")
+    
+    -- Now initialize the talent tree system
+    InitializeTalentTree()
+end)
+
+local open = false
+
+function InitializeTalentTree()
+    RegisterCommand('talents', function()
+        if open then
+            open = false
+            SetNuiFocus(false, false)
+            SendNUIMessage({ action = 'hide' })
+            return
+        end
+        
+        open = true
+        SetNuiFocus(true, true)
+        -- Request data from server and then open UI
+        TriggerServerEvent('hd_talenttree:requestData')
+    end, false)
+
+    RegisterKeyMapping('talents', 'Open Talent Trees', 'keyboard', 'F5')
+end
+
+RegisterNUICallback('close', function(_, cb)
+    open = false
+    SetNuiFocus(false, false)
+    SendNUIMessage({ action = 'hide' })
+    cb(1)
+end)
+
+RegisterNUICallback('unlock', function(body, cb)
+    TriggerServerEvent('hd_talenttree:unlock', body.tree, body.node)
+    cb(1)
+end)
+
+RegisterNUICallback('respec', function(body, cb)
+    -- Keep the menu open after respec, just refresh the data
+    TriggerServerEvent('hd_talenttree:respec', body.scope)
+    cb(1)
+end)
+
+RegisterNetEvent('hd_talenttree:updated', function(payload)
+  SendNUIMessage({ action = 'refresh', data = payload })
+end)
+
+RegisterNetEvent('hd_talenttree:toast', function(msg)
+  SendNUIMessage({ action = 'toast', message = msg })
+end)
+
+-- Handle server response to open UI with data
+RegisterNetEvent('hd_talenttree:openUI', function(data)
+  if not open then return end
+  SendNUIMessage({ action = 'open', data = data })
+end)

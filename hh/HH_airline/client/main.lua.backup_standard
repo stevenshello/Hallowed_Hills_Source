@@ -1,0 +1,253 @@
+local core = exports[Config.CoreExport]:GetCoreObject()
+local usingTarget = Config.UseQBTarget and GetResourceState('qb-target') == 'started'
+
+local currentOffer, currentFlight = nil, nil
+local blips = {}
+local rental = { netid = nil, deposit = 0, model = nil }
+
+local function notify(msg, t)
+    TriggerEvent('QBCore:Notify', msg, t or 'primary')
+end
+
+local function mkBlip(vec, data, label)
+    local b = AddBlipForCoord(vec.x, vec.y, vec.z)
+    SetBlipSprite(b, data.sprite); SetBlipScale(b, data.scale or 0.8); SetBlipColour(b, data.color)
+    SetBlipAsShortRange(b, true); BeginTextCommandSetBlipName('STRING'); AddTextComponentString(label); EndTextCommandSetBlipName(b)
+    blips[#blips+1] = b
+    return b
+end
+
+local function clearBlips()
+    for _,b in ipairs(blips) do RemoveBlip(b) end
+    blips = {}
+end
+
+local function getRankFromXp(xp)
+    local r = Config.Ranks[1]
+    for _, rr in ipairs(Config.Ranks) do
+        if xp >= rr.xp then r = rr else break end
+    end
+    return r
+end
+
+-- Draw simple 3D text
+local function DrawText3D(x,y,z, text)
+    SetDrawOrigin(x, y, z, 0)
+    SetTextFont(4); SetTextProportional(0); SetTextScale(0.35, 0.35)
+    SetTextColour(255,255,255,215); SetTextCentre(true)
+    BeginTextCommandDisplayText('STRING'); AddTextComponentSubstringPlayerName(text); EndTextCommandDisplayText(0.0, 0.0)
+    ClearDrawOrigin()
+end
+
+-- Terminal interactors
+local terminals = {}
+local function setupTerminals()
+    for key, ap in pairs(Config.Airports) do
+        if usingTarget then
+            exports['qb-target']:AddCircleZone('hd_airline_term_'..key, ap.terminal, 1.5, {name='hd_airline_term_'..key, useZ=true}, {
+                options = {
+                    {
+                        icon = 'fa-solid fa-plane',
+                        label = ('Airline Desk — %s'):format(ap.label),
+                        action = function() TriggerServerEvent('hd_airline:server:RequestContract', key) end
+                    },
+                    {
+                        icon = 'fa-solid fa-suitcase-rolling',
+                        label = 'Request Cargo Contract',
+                        action = function() TriggerServerEvent('hd_airline:server:RequestContract', key, 'cargo') end
+                    },
+                    {
+                        icon = 'fa-solid fa-users',
+                        label = 'Request Passenger Contract',
+                        action = function() TriggerServerEvent('hd_airline:server:RequestContract', key, 'passenger') end
+                    },
+                },
+                distance = 2.0
+            })
+        else
+            terminals[#terminals+1] = { key = key, pos = ap.terminal }
+        end
+        -- Blip
+        mkBlip(ap.terminal, Config.Blips.terminal, ap.label..' Terminal')
+    end
+end
+
+-- Offer arrived
+RegisterNetEvent('hd_airline:client:ReceiveContract', function(offer, rank)
+    currentOffer = offer
+    notify(('New %s contract: %s → %s | %s pax / %s kg | $%s | Time %sm | Tier %d (%s)'):format(
+        offer.type, offer.origin, offer.destination, offer.pax, offer.kg, offer.pay, math.floor(offer.timeLimit/60), offer.tier, rank.name), 'success')
+    -- Create destination blip (land zone) for preview
+    local destPos = Config.Airports[offer.destination].landZone
+    mkBlip(destPos, Config.Blips.contract, ('Contract: Land at %s'):format(Config.Airports[offer.destination].label))
+    notify('Go to a spawn bay and rent a suitable plane (or bring your own). Return to the terminal to accept.', 'primary')
+end)
+
+-- Accept and begin flight
+local function beginFlight()
+    if not currentOffer then notify('No active contract.', 'error') return end
+    TriggerServerEvent('hd_airline:server:StartFlight', currentOffer)
+end
+
+RegisterNetEvent('hd_airline:client:BeginFlight', function(offer)
+    currentFlight = offer
+    clearBlips()
+    -- Mark takeoff and landing zones
+    local dep = Config.Airports[offer.origin].spawn[1]
+    local arr = Config.Airports[offer.destination].landZone
+    mkBlip(vector3(dep.x, dep.y, dep.z), Config.Blips.contract, 'Departure')
+    mkBlip(arr, Config.Blips.land, 'Landing Zone')
+    notify(('Flight started: %s → %s | Limit: %sm'):format(offer.origin, offer.destination, math.floor(offer.timeLimit/60)), 'primary')
+end)
+
+-- Rental flow
+local function tryRentPlane(tier)
+    local t = Config.Tiers[tier]
+    if not t then notify('No tier data.', 'error') return end
+    local model = t.planes[math.random(1, #t.planes)]
+    local deposit = t.rent.deposit
+    core.Functions.TriggerCallback('hd_airline:server:TakeDeposit', function(ok, err)
+        if not ok then notify(err or 'Deposit failed', 'error') return end
+        local spawnOpt = Config.Airports[currentOffer and currentOffer.origin or 'LSIA'].spawn
+        local bay = spawnOpt[math.random(1,#spawnOpt)]
+        RequestModel(joaat(model)); while not HasModelLoaded(joaat(model)) do Wait(0) end
+        local plane = CreateVehicle(joaat(model), bay.x, bay.y, bay.z, bay.w, true, true)
+        local netid = NetworkGetNetworkIdFromEntity(plane)
+        rental.netid = netid; rental.deposit = deposit; rental.model = model
+        SetVehicleEngineOn(plane, true, true, false)
+        SetVehicleLivery(plane, 0)
+        TriggerServerEvent('hd_airline:server:RegisterRental', netid, model, deposit)
+        notify(('Rented %s | Deposit $%d'):format(model, deposit), 'success')
+    end, model, deposit)
+end
+
+-- Completion check loop
+CreateThread(function()
+    while true do
+        Wait(250)
+        if currentFlight then
+            local ped = PlayerPedId()
+            local veh = GetVehiclePedIsIn(ped, false)
+            local arr = Config.Airports[currentFlight.destination].landZone
+            local entity = (veh ~= 0) and veh or ped
+            local pos = GetEntityCoords(entity)
+
+            -- Show basic HUD hint only when nearly stopped
+            if veh ~= 0 and IsThisModelAPlane(GetEntityModel(veh)) and GetEntitySpeed(veh) < 5.0 then
+                BeginTextCommandPrint('STRING'); AddTextComponentSubstringPlayerName('Land in the zone and come to a stop to offload.') EndTextCommandPrint(0, true)
+            end
+
+            -- Land zone detection
+            if veh ~= 0 and #(pos - arr) < 35.0 and GetEntitySpeed(veh) < 15.0 then
+                -- assess damage using body health (0..1000)
+                local body = GetVehicleBodyHealth(veh)
+                if body < 0 then body = 0 end
+                if body > 1000 then body = 1000 end
+                local dmgPct = math.floor((1000 - body) / 10) -- 0..100
+
+                local elapsed = os.time() - (currentFlight.startTime or os.time())
+                local pay = currentFlight.pay
+                TriggerServerEvent('hd_airline:server:FinishFlight', {
+                    pay = pay,
+                    elapsed = elapsed,
+                    limit = currentFlight.timeLimit,
+                    damage = dmgPct
+                })
+                currentOffer, currentFlight = nil, nil
+                clearBlips()
+
+                -- auto return rental if near a spawn and plane is ours
+                if rental.netid and NetworkDoesNetworkIdExist(rental.netid) then
+                    core.Functions.TriggerCallback('hd_airline:server:ReturnDeposit', function(ok, err)
+                        if ok then notify('Rental returned. Deposit refunded.', 'success')
+                        else if err then notify(err, 'error') end end
+                    end, rental.netid)
+                    rental = { netid=nil, deposit=0, model=nil }
+                end
+            end
+
+            -- timeout
+            if (os.time() - (currentFlight.startTime or os.time())) > (currentFlight.timeLimit + 5) then
+                notify('Flight expired. Contract cancelled.', 'error')
+                currentOffer, currentFlight = nil, nil
+                clearBlips()
+            end
+        end
+    end
+end)
+
+-- Flight result toast
+RegisterNetEvent('hd_airline:client:FlightResult', function(data)
+    notify(('Pay: $%d | XP +%d (Total %d) | Rank: %s'):format(data.pay, data.xp, data.totalXp, data.rank), 'success')
+end)
+
+-- Non-target fallback draws
+CreateThread(function()
+    if usingTarget then return end
+    setupTerminals() -- still want blips
+    while true do
+        Wait(0)
+        -- draw terminals & E prompt
+        for _, t in ipairs(terminals) do
+            local p = t.pos
+            if #(GetEntityCoords(PlayerPedId()) - p) < 2.0 then
+                DrawText3D(p.x, p.y, p.z + 0.2, '[E] Airline Desk')
+                if IsControlJustReleased(0, Config.InteractKey) then
+                    -- small menu by chat suggest
+                    notify('Contract requested...', 'primary')
+                    TriggerServerEvent('hd_airline:server:RequestContract', t.key)
+                end
+            elseif Config.DrawMarkers then
+                DrawMarker(1, p.x, p.y, p.z-0.95, 0,0,0, 0,0,0, 1.0,1.0,0.5, Config.MarkerColor.r,Config.MarkerColor.g,Config.MarkerColor.b,Config.MarkerColor.a, false,false,2, nil,nil,false)
+            end
+        end
+
+        -- simple accept flow if offer waiting
+        if currentOffer then
+            local pos = GetEntityCoords(PlayerPedId())
+            local term = Config.Airports[currentOffer.origin].terminal
+            if #(pos - term) < 2.0 then
+                DrawText3D(term.x, term.y, term.z + 0.4, '[E] Accept Contract | [G] Rent Plane (tier '..currentOffer.tier..')')
+                if IsControlJustReleased(0, 47) then -- G
+                    tryRentPlane(currentOffer.tier)
+                end
+                if IsControlJustReleased(0, Config.InteractKey) then
+                    beginFlight()
+                end
+            end
+        end
+    end
+end)
+
+-- If using qb-target, add a separate option to Accept/Rent once an offer exists
+if usingTarget then
+    CreateThread(function()
+        setupTerminals()
+        for key, ap in pairs(Config.Airports) do
+            exports['qb-target']:AddCircleZone('hd_airline_term_accept_'..key, ap.terminal, 1.2, {useZ=true}, {
+                options = {
+                    {
+                        icon='fa-solid fa-file-circle-check',
+                        label='Accept Active Contract',
+                        action=function() beginFlight() end,
+                        canInteract=function()
+                            return currentOffer and currentOffer.origin == key
+                        end
+                    },
+                    {
+                        icon='fa-solid fa-plane-circle-check',
+                        label='Rent Plane (Your Tier)',
+                        action=function()
+                            if not currentOffer then notify('Request a contract first.', 'error') return end
+                            tryRentPlane(currentOffer.tier)
+                        end,
+                        canInteract=function()
+                            return currentOffer and currentOffer.origin == key
+                        end
+                    }
+                },
+                distance=2.0
+            })
+        end
+    end)
+end

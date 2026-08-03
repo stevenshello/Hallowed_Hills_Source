@@ -1,0 +1,87 @@
+{
+    "2": {
+        "color": 2,
+        "sprite": 499,
+        "category": "general",
+        "name": "chemical shop",
+        "alwaysShowOnMinimap": false,
+        "shortRange": true,
+        "display": "both",
+        "size": 1.0,
+        "coords": {
+            "z": 55.7,
+            "y": 3481.55,
+            "x": 2740.72
+        },
+        "visible": "all",
+        "id": "2"
+    },
+    "1": {
+        "color": 1,
+        "shortRange": true,
+        "category": "shops",
+        "coords": {
+            "z": 67.78,
+            "y": -2.12,
+            "x": 112.37
+        },
+        "alwaysShowOnMinimap": false,
+        "id": "1",
+        "display": "both",
+        "name": "Pharmacy",
+        "sprite": 51,
+        "size": 1.0,
+        "visible": "all"
+    },
+    "3": {
+        "color": 1,
+        "shortRange": true,
+        "category": "general",
+        "coords": {
+            "z": 43.29,
+            "y": -597.86,
+            "x": 309.44
+        },
+        "alwaysShowOnMinimap": false,
+        "id": "3",
+        "display": "both",
+        "name": "Pillbox Hospital",
+        "sprite": 61,
+        "size": 1.0,
+        "visible": "all"
+    },
+    "6": {
+        "color": 34,
+        "coords": {
+            "z": 22.34,
+            "y": -1052.23,
+            "x": -590.54
+        },
+        "category": "general",
+        "name": "uwu cafe",
+        "alwaysShowOnMinimap": false,
+        "shortRange": true,
+        "display": "both",
+        "sprite": 489,
+        "size": 1.0,
+        "visible": "all",
+        "id": "6"
+    },
+    "5": {
+        "color": 2,
+        "name": "Best Buds weedshop",
+        "category": "general",
+        "coords": {
+            "z": 29.3,
+            "y": -829.44,
+            "x": 377.91
+        },
+        "alwaysShowOnMinimap": false,
+        "shortRange": true,
+        "display": "both",
+        "sprite": 140,
+        "size": 1.0,
+        "id": "5",
+        "visible": "all"
+    }
+}

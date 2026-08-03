@@ -1,0 +1,90 @@
+.dutyroster-app {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #0b1220 0%, #111827 100%);
+    color: #f3f4f6;
+    overflow: hidden;
+}
+
+.dutyroster-app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.4vh 1.4vh 1vh 1.4vh;
+    border-bottom: 0.1vh solid rgba(255, 255, 255, 0.08);
+}
+
+#dutyroster-app-title {
+    font-size: 1.35vh;
+    font-weight: 700;
+    letter-spacing: 0.08vh;
+}
+
+.dutyroster-refresh-btn {
+    border: 0;
+    border-radius: 0.45vh;
+    background: #1d4ed8;
+    color: #fff;
+    font-size: 1.1vh;
+    font-weight: 600;
+    padding: 0.35vh 0.8vh;
+}
+
+.dutyroster-body {
+    padding: 1vh 1.2vh 1.2vh;
+    height: calc(100% - 5.2vh);
+    overflow-y: auto;
+}
+
+.dutyroster-section {
+    margin-bottom: 1.1vh;
+    padding: 0.8vh;
+    border-radius: 0.7vh;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.dutyroster-section-title {
+    font-size: 1.2vh;
+    font-weight: 700;
+    margin-bottom: 0.7vh;
+    color: #93c5fd;
+}
+
+.dutyroster-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55vh;
+}
+
+.dutyroster-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6vh;
+    border-radius: 0.45vh;
+    padding: 0.55vh 0.7vh;
+    background: rgba(17, 24, 39, 0.85);
+}
+
+.dutyroster-item-name {
+    max-width: 68%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 1.1vh;
+    color: #e5e7eb;
+}
+
+.dutyroster-item-meta {
+    font-size: 0.95vh;
+    color: #9ca3af;
+    white-space: nowrap;
+}
+
+.dutyroster-empty {
+    font-size: 1.05vh;
+    color: #9ca3af;
+    text-align: center;
+    padding: 0.7vh 0;
+}

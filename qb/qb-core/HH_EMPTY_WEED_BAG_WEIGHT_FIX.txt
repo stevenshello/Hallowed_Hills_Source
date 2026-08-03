@@ -1,0 +1,13 @@
+Hallowed Hills empty weed bag weight fix
+
+Changed qb-core/shared/items.lua:
+- empty_weed_bag weight = 1
+
+Why:
+- Previous value was 1000, which makes empty weed bags weigh 1kg each in QBCore-style gram weights.
+- There were two empty_weed_bag entries in shared/items.lua, so both were changed.
+
+After install:
+1. Replace qb-core/shared/items.lua or merge the changed empty_weed_bag lines.
+2. Restart qb-core and qb-inventory.
+3. Existing item stacks should use the new shared item weight after restart.

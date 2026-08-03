@@ -1,0 +1,1 @@
+-- See earlier package for items to paste into qb-core/shared/items.lua or ox_inventory items table.

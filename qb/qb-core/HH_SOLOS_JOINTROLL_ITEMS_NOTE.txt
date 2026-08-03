@@ -1,0 +1,12 @@
+HH solos-jointroll item notes
+
+This qb-core has these joint rolling items ready:
+- joint
+- rolling_paper
+- joint_roller
+- blunt_wrap
+- cannagar_wrap
+- challenge_cone_wrap
+- cigar_wrap
+
+For the HH solos-jointroll patch, only joint, rolling_paper, and joint_roller are required by default.

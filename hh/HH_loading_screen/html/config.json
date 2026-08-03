@@ -1,0 +1,253 @@
+{
+    "selectedColor":  "#FCD376",
+    "backgroundImage":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/licenseplate.png",
+    "backgroundVideo":  "./topten_safe.mp4",
+    "watermark":  {
+                      "label":  {
+                                    "text":  "Hallowed Hills",
+                                    "colorWordCount":  2
+                                },
+                      "subHeading":  "Roleplay Framework",
+                      "logo":  "./assets/png/logo.png"
+                  },
+    "socialHeaders":  [
+                          {
+                              "type":  "discord",
+                              "cardLabel":  "Discord Server",
+                              "cardInfo":  "Join the discord to keep up with the latest on the FiveM server!",
+                              "link":  "https://discord.gg/WFS7YtxS5e",
+                              "enabled":  true
+                          },
+                          {
+                              "type":  "instagram",
+                              "cardLabel":  "Instagram Page",
+                              "cardInfo":  "Follow the instagram page for more content!",
+                              "link":  "https://instagram.com",
+                              "enabled":  false
+                          },
+                          {
+                              "type":  "telegram",
+                              "cardLabel":  "Telegram Channel",
+                              "cardInfo":  "Join the telegram channel for more news and updates!",
+                              "link":  "https://telegram.com",
+                              "enabled":  false
+                          },
+                          {
+                              "type":  "youtube",
+                              "cardLabel":  "Youtube Channel",
+                              "cardInfo":  "Subscribe to the youtube channel for more updates!",
+                              "link":  "https://youtube.com",
+                              "enabled":  false
+                          },
+                          {
+                              "type":  "tiktok",
+                              "cardLabel":  "Tik Tok Channel",
+                              "cardInfo":  "Follow us on tik tok for more content!",
+                              "link":  "https://discord.gg/dbFChqBh5u",
+                              "enabled":  false
+                          },
+                          {
+                              "type":  "custom",
+                              "cardLabel":  "Tebex Store",
+                              "cardInfo":  "Purchase perks and content through our Tebex store!",
+                              "link":  "https://your-tebex-link-here",
+                              "buttonLabel":  "Shop Now",
+                              "enabled":  false,
+                              "imagePath":  "./assets/jpg/tebex.jpg",
+                              "imageWidth":  "3vw",
+                              "imageHeight":  "3vh"
+                          }
+                      ],
+    "customPanels":  [
+                         {
+                             "panelPosition":  3,
+                             "uniqueId":  "updates",
+                             "buttonLabel":  "Updates",
+                             "icon":  "fa-circle",
+                             "cardHeaderLabel":  "Latest City Updates",
+                             "singularLabel":  "Update",
+                             "entries":  [
+                                             "Daily job based quests with reward system",
+                                             "Loot boxes with provable fairness and security",
+                                             "New 200+ lore friendly vehicles added with more on the way",
+                                             "Vehicle rarity system with discord webhook integrations"
+                                         ]
+                         }
+                     ],
+    "rules":  [
+                  "No griefing or trolling other players.",
+                  "Respect all admins and staff decisions.",
+                  "No hacking, exploiting, or modding\nin unfair ways.",
+                  "Keep your behavior mature\nand respectful at all times.",
+                  "Do not spam the chat\nor use slurs or hate speech."
+              ],
+    "teamMembers":  [
+                        {
+                            "name":  "MakeAmericaSimpAgain",
+                            "role":  "Owner",
+                            "discord":  "_deth_"
+                        },
+                        {
+                            "name":  "Sparky",
+                            "role":  "Founding Member",
+                            "discord":  "sparkyohsix"
+                        },
+                        {
+                            "name":  "Max",
+                            "role":  "Founding Member",
+                            "discord":  "Overkill1240"
+                        },
+                        {
+                            "name":  "zro",
+                            "role":  "Founding Member",
+                            "discord":  "zrofluski"
+                        },
+                        {
+                            "name":  "mahooch",
+                            "role":  "Founding Member",
+                            "discord":  "mahooochi"
+                        },
+                        {
+                            "name":  "Ghost",
+                            "role":  "Founding Member/Dev",
+                            "discord":  "ᚷᚺᛟᛊᛏ\nafturganga"
+                        }
+                    ],
+    "gallery":  [
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/fivemsupranrcisist.jpg"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/sunsetsupraitsugsik.jpg"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/midiguess.jpg"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/hellcatdurangoitsugsik.jpg"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/IMG_2135.jpeg"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/oldies2.png"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/oldies1.png"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/supra6.png"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/supra5.png"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/mitch-donk1.jpg"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/mitch-donk2.jpg"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/mitch-donk3.jpg"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/supra3.png"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/supra4.png"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/bluebmw.png"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/headshot.png"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/supra2.png"
+                    },
+                    {
+                        "path":  "https://r2.fivemanage.com/RbWsMGdZTi3Ptu8LbeSp9/rarri_lol.jpg"
+                    }
+                ],
+    "keyboardShortcuts":  {
+                              "keys":  [
+                                           {
+                                               "key":  "B",
+                                               "onFoot":  "Point",
+                                               "inCar":  "Put on seatbelt"
+                                           },
+                                           {
+                                               "key":  "Left Arrow",
+                                               "onFoot":  null,
+                                               "inCar":  "Left Indicator"
+                                           },
+                                           {
+                                               "key":  "Right Arrow",
+                                               "onFoot":  null,
+                                               "inCar":  "Right Indicator"
+                                           },
+                                           {
+                                               "key":  "Up Arrow",
+                                               "onFoot":  null,
+                                               "inCar":  "Hazard Lights"
+                                           },
+                                           {
+                                               "key":  "M",
+                                               "onFoot":  "Pull out phone",
+                                               "inCar":  null
+                                           },
+                                           {
+                                               "key":  "L",
+                                               "onFoot":  "Lock vehicle",
+                                               "inCar":  null
+                                           },
+                                           {
+                                               "key":  "G",
+                                               "onFoot":  null,
+                                               "inCar":  "Toggle vehicle engine on/off"
+                                           },
+                                           {
+                                               "key":  "J",
+                                               "onFoot":  "Park vehicle",
+                                               "inCar":  null
+                                           },
+                                           {
+                                               "key":  "Z",
+                                               "onFoot":  "Open radial menu",
+                                               "inCar":  null
+                                           },
+                                           {
+                                               "key":  "X",
+                                               "onFoot":  "Hands up",
+                                               "inCar":  null
+                                           },
+                                           {
+                                               "key":  "0",
+                                               "onFoot":  null,
+                                               "inCar":  "Vehicle controller"
+                                           },
+                                           {
+                                               "key":  "LALT",
+                                               "onFoot":  "Third eye view",
+                                               "inCar":  null
+                                           }
+                                       ]
+                          },
+    "music":  [
+                  {
+                      "artist":  "MERNO D x CAP",
+                      "path":  "./topten.mp3",
+                      "videoPath":  "./topten_safe.mp4",
+                      "title":  "TOP TEN",
+                      "image":  null
+                  },
+                  {
+                      "artist":  "CAP",
+                      "path":  "./trustinme.mp3",
+                      "videoPath":  "./trustinme_safe.mp4",
+                      "title":  "Trust In Me",
+                      "image":  null
+                  }
+              ],
+    "defaultVolume":  75
+}

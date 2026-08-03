@@ -1,0 +1,63 @@
+Lang = Lang or {}
+
+Lang = {
+    npc_target = 'Open HH Warehouse Office',
+    park_in = '[E] Enter Warehouse With Vehicle',
+    open_menu = '[E] Open HH Warehouse Office',
+    exit = '[E] Exit Warehouse',
+    vehicle_exit = '[E] Exit With Vehicle',
+    management = '[E] Warehouse Management',
+    open_stash = '[E] Open Storage %s',
+
+    menu_title = 'HH Warehouses',
+    buy_title = 'Buy Warehouse',
+    buy_desc = 'Purchase your own warehouse for $%s',
+    enter_title = 'Enter %s',
+    enter_desc = 'Level %s • %s',
+    shared_title = 'Shared Warehouses',
+    shared_desc = 'Warehouses other players gave you access to.',
+    shared_empty = 'No shared warehouses found.',
+
+    management_title = 'Warehouse Management',
+    level_title = 'Level %s / 10',
+    upgrade_title = 'Upgrade Warehouse',
+    upgrade_desc = 'Upgrade to level %s for $%s',
+    max_level_desc = 'This warehouse is fully upgraded.',
+    share_title = 'Guest Access',
+    share_desc = 'Add or remove players who can use your warehouse.',
+    rename_title = 'Rename Warehouse',
+    rename_desc = 'Current name: %s',
+    sell_title = 'Sell Warehouse',
+    sell_desc = 'Sell this level %s warehouse for $%s',
+    sell_confirm = 'This deletes ownership and access. Stashed items may remain in inventory storage data but will no longer be reachable from this warehouse.',
+
+    add_guest = 'Add Guest',
+    add_guest_desc = 'Give an online player access.',
+    remove_guest = 'Remove Guest',
+    remove_guest_desc = 'Remove someone from the guest list.',
+    choose_player = 'Choose Player',
+    no_players = 'No other online players found.',
+    no_guests = 'No guests currently have access.',
+    remove_this_guest = 'Remove this guest',
+
+    stash_label = 'HH Warehouse Storage %s',
+
+    bought = 'Warehouse purchased.',
+    upgraded = 'Warehouse upgraded to level %s.',
+    renamed = 'Warehouse renamed.',
+    sold = 'Warehouse sold for $%s.',
+    guest_added = 'Guest access added.',
+    guest_removed = 'Guest access removed.',
+
+    not_enough_money = 'You do not have enough money in the bank.',
+    already_own = 'You already own a warehouse.',
+    no_warehouse = 'You do not own a warehouse.',
+    not_allowed = 'You do not have access to this warehouse.',
+    low_level_vehicle = 'This warehouse is not high enough level for vehicle parking yet.',
+    vehicle_busy = 'There is already a vehicle inside this warehouse.',
+    vehicle_inside_upgrade = 'Remove the parked vehicle before upgrading or selling.',
+    exit_vehicle_first = 'Exit the vehicle first.',
+    shared_vehicle_denied = 'Shared warehouses cannot be entered with a vehicle.',
+    invalid_stash = 'That storage crate is not valid.',
+    error = 'Something went wrong. Check server console for details.'
+}

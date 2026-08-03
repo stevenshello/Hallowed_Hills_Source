@@ -1,0 +1,6 @@
+# Local manual Discord link mappings created by /softwllinkset.
+# Do not commit player identifier mappings.
+links.json
+
+# Keep resource zips/build artifacts out of git.
+*.zip

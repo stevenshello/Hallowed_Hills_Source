@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HH Blip Creator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main id="ui-container" class="hidden">
+        <section id="window">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow" id="brandName">Hallowed Hills</p>
+                    <h1>Blip Creator</h1>
+                    <p class="subline">Put blips on the map from your current spot, your waypoint, or manual coords.</p>
+                </div>
+                <div class="header-actions">
+                    <button id="helpBtn" class="icon-btn" title="Help">?</button>
+                    <button id="closeBtn" class="icon-btn danger" title="Close">×</button>
+                </div>
+            </header>
+
+            <section class="quick-create panel">
+                <div>
+                    <h2>Place a blip</h2>
+                    <p>Pick how you want to place it, name it, hit save. Boom. Map magic.</p>
+                </div>
+                <div class="quick-actions">
+                    <button id="placeHereBtn" class="primary" type="button">Put Blip Here</button>
+                    <button id="placeWaypointBtn" class="secondary" type="button">Use Map Waypoint</button>
+                    <button id="previewBtn" class="secondary" type="button">Preview</button>
+                </div>
+            </section>
+
+            <section class="content-grid">
+                <aside class="panel editor-panel">
+                    <div class="panel-title">
+                        <span>◆</span>
+                        <h2 id="editorTitle">Create Blip</h2>
+                    </div>
+
+                    <input type="hidden" id="editingId">
+
+                    <label>Name
+                        <input id="blipName" type="text" maxlength="64" placeholder="Pillbox Hospital">
+                    </label>
+
+                    <div class="preset-box">
+                        <div class="preset-title">Quick Presets</div>
+                        <div id="presetButtons" class="preset-grid"></div>
+                    </div>
+
+                    <div class="three-col">
+                        <label>Sprite
+                            <input id="blipSprite" type="number" min="1" max="1000" placeholder="61">
+                        </label>
+                        <label>Color
+                            <input id="blipColor" type="number" min="0" max="85" placeholder="5">
+                        </label>
+                        <label>Size
+                            <input id="blipSize" type="number" min="0.1" max="2.0" step="0.1" placeholder="0.9">
+                        </label>
+                    </div>
+
+                    <label>Coordinates
+                        <div class="coords-row">
+                            <input id="blipCoords" type="text" placeholder="x, y, z">
+                            <button id="getCoords" type="button">Current</button>
+                            <button id="getWaypoint" type="button">Waypoint</button>
+                        </div>
+                    </label>
+
+                    <div class="two-col">
+                        <label>Display
+                            <select id="blipDisplay">
+                                <option value="both">Map + Minimap</option>
+                                <option value="pause">Pause Map Only</option>
+                                <option value="mini">Minimap Only</option>
+                            </select>
+                        </label>
+                        <label>Visible To
+                            <select id="blipVisible">
+                                <option value="all">All Players</option>
+                                <option value="admins">Admins Only</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <label id="categoryGroup">Category
+                        <select id="blipCategory"></select>
+                    </label>
+
+                    <div class="check-card">
+                        <label class="check-line"><input id="blipAlwaysShowMinimap" type="checkbox"> Always show / long range</label>
+                        <small>Turn this on for city-wide icons. Leave off for local nearby icons.</small>
+                    </div>
+
+                    <div class="two-col">
+                        <label>Minimap Distance
+                            <input id="blipMinimapDistance" type="number" min="0" placeholder="optional">
+                        </label>
+                        <label>Pause Map Distance
+                            <input id="blipPauseDistance" type="number" min="0" placeholder="optional">
+                        </label>
+                    </div>
+
+                    <div class="button-row">
+                        <button id="saveBlip" class="primary" type="button">Save Blip To Map</button>
+                        <button id="clearBtn" class="secondary" type="button">Clear</button>
+                    </div>
+                </aside>
+
+                <section class="panel list-panel">
+                    <div class="panel-title split">
+                        <div><span>◈</span><h2 id="blipsTitle">Blips</h2></div>
+                        <input id="searchBox" type="search" placeholder="Search blips...">
+                    </div>
+                    <div id="blipsList" class="blips-list"></div>
+                </section>
+            </section>
+        </section>
+
+        <section id="helpModal" class="modal hidden">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h2>HH Blip Creator Help</h2>
+                    <button id="closeHelpBtn" class="icon-btn danger">×</button>
+                </div>
+                <p><strong>Put Blip Here</strong> fills coordinates from your current player location.</p>
+                <p><strong>Use Map Waypoint</strong> fills coordinates from your purple/yellow player waypoint on the pause map.</p>
+                <p><strong>Save Blip To Map</strong> writes to <code>blips.json</code>, refreshes everyone, and keeps the blip after restart.</p>
+                <p><strong>Sprite</strong> is the GTA/FiveM icon number. <strong>Color</strong> is the GTA/FiveM color number.</p>
+                <p class="muted">No escrow, no CDN, no mystery meat. This one is meant to be patched.</p>
+            </div>
+        </section>
+        <section id="deleteModal" class="modal hidden">
+            <div class="modal-card confirm-card">
+                <div class="modal-header">
+                    <h2>Delete Blip</h2>
+                    <button id="closeDeleteBtn" class="icon-btn danger" type="button">x</button>
+                </div>
+                <p id="deleteMessage">Delete this blip?</p>
+                <div class="confirm-actions">
+                    <button id="cancelDeleteBtn" class="secondary" type="button">Cancel</button>
+                    <button id="confirmDeleteBtn" class="danger-btn" type="button">Delete Blip</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

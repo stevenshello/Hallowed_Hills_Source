@@ -1,0 +1,985 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@200&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Rajdhani:wght@400;500;600;700&display=swap');
+.container {
+    height: 100vh;
+}
+
+::-webkit-inner-spin-button {
+    display: none;
+}
+
+.clothing-menu-container {
+    display: none;
+    margin-top: .5vh;
+    margin-right: 5vh;
+    position: absolute;
+    height: 99vh;
+    width: 38vh;
+    background-color: rgb(23 23 23 / 80%);
+    right: -25vw;
+    border-radius: 1.3vh;
+}
+
+.clothing-menu-header {
+    position: relative;
+    height: 6vh;
+    width: 100%;
+    top: .9vh;
+}
+
+.clothing-menu-header-btn {
+    position: relative;
+    height: 80%;
+    top: 3.5vh;
+    float: left;
+    color: #ededed;
+    text-align: center;
+    line-height: 3.5vh;
+    transition: all 1s linear;
+}
+
+.clothing-menu-header-btn:hover {
+    color: #444444;
+    cursor: pointer;
+}
+
+.selected {
+    color: #dc143c;
+}
+
+.clothing-menu-header-btn>p {
+    font-family: 'Poppins', sans-serif;
+    text-transform: uppercase;
+    font-size: 1vh;
+    letter-spacing: 0.1vh;
+    margin-bottom: -10px;
+}
+
+.clothing-menu-header-cameras {
+    position: absolute;
+    height: 5.5vh;
+    width: 102%;
+    top: -2.3vh;
+}
+
+.clothing-menu-header-camera-btn {
+    position: relative;
+    height: 55%;
+    top: 3.2vh;
+    width: 24%;
+    float: left;
+    color: #ededed;
+    text-align: center;
+    line-height: 3.7vh;
+    transition: all 1s linear;
+}
+
+.selected-cam {
+    color: #dc143c;
+}
+
+.clothing-menu-header-camera-btn:hover {
+    color: #444444;
+    cursor: pointer;
+}
+
+.clothing-menu-header-camera-btn>i {
+    font-size: 1.4vh;
+}
+
+.clothing-menu-roomOutfits-container {
+    display: none;
+    position: absolute;
+    margin: 0 auto;
+    left: 0.3vh;
+    right: 0;
+    top: 9vh;
+    height: 87vh;
+    width: 92%;
+    overflow-y: scroll !important;
+}
+
+.clothing-menu-myOutfits-container {
+    display: none;
+    position: absolute;
+    margin: 0 auto;
+    left: 0.3vh;
+    right: 0;
+    top: 9vh;
+    height: 77vh;
+    width: 92%;
+    overflow-y: scroll !important;
+}
+
+.clothing-menu-outfit-option-button {
+    position: relative;
+    text-align: center;
+    line-height: 4.8vh;
+    width: 60%;
+    height: 40%;
+    margin: 0 auto;
+    top: 2.3vh;
+    background-color: #dc143c;
+    border-radius: 0.75vh;
+    transition: all 1s linear;
+}
+
+.clothing-menu-outfit-option-button:hover {
+    background-color: #444444;
+    cursor: pointer;
+}
+
+.clothing-menu-outfit-option-button>p {
+    color: #ededed;
+    text-transform: uppercase;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 0.1vh;
+    font-size: 1vh;
+}
+
+.clothing-menu-myOutfit-option-button {
+    position: absolute;
+    text-align: center;
+    line-height: 4.8vh;
+    width: 40%;
+    height: 40%;
+    left: 2vh;
+    top: 5.1vh;
+    background-color: #dc143c;
+    border-radius: 0.4vh;
+    transition: all 1s linear;
+}
+
+.clothing-menu-myOutfit-option-button:hover {
+    background-color: #444444;
+    cursor: pointer;
+}
+
+.clothing-menu-myOutfit-option-button>p {
+    color: #ededed;
+    font-weight: bold;
+    text-transform: uppercase;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 0.1vh;
+    font-size: 1.3vh;
+}
+
+.clothing-menu-myOutfit-option-button-remove {
+    position: absolute;
+    text-align: center;
+    line-height: 4.8vh;
+    width: 40%;
+    height: 40%;
+    right: 2vh;
+    top: 5.1vh;
+    background-color: #dc143c;
+    border-radius: 0.4vh;
+    transition: all 1s linear;
+}
+
+.clothing-menu-myOutfit-option-button-remove:hover {
+    background-color: #444444;
+}
+
+.clothing-menu-myOutfit-option-button-remove>p {
+    color: #ededed;
+    font-weight: bold;
+    text-transform: uppercase;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 0.1vh;
+    font-size: 1.3vh;
+}
+
+.clothing-menu-character-container {
+    display: none;
+    position: absolute;
+    margin: 0 auto;
+    left: 0.3vh;
+    right: 0;
+    top: 9vh;
+    height: 86vh;
+    width: 92%;
+    overflow-y: scroll !important;
+}
+
+.clothing-menu-clothing-container {
+    display: none;
+    position: absolute;
+    margin: 0 auto;
+    left: 0.3vh;
+    right: 0;
+    top: 9vh;
+    height: 86vh;
+    width: 92%;
+    overflow-y: scroll !important;
+}
+
+.clothing-menu-accessoires-container {
+    display: none;
+    position: absolute;
+    margin: 0 auto;
+    left: 0.3vh;
+    right: 0;
+    top: 9vh;
+    height: 86vh;
+    width: 92%;
+    overflow-y: scroll !important;
+}
+
+.clothing-menu-hair-container {
+    display: none;
+    position: absolute;
+    margin: 0 auto;
+    left: 0.3vh;
+    right: 0;
+    top: 9vh;
+    height: 86vh;
+    width: 92%;
+    overflow-y: scroll !important;
+}
+
+::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.05);
+    background-color: rgb(245 245 245 / 0%);
+}
+
+::-webkit-scrollbar {
+    width: 0.6vh;
+    background-color: rgb(245 245 245 / 0%);
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: #dc143c;
+}
+
+.clothing-menu-option {
+    position: relative;
+    width: 100%;
+    height: 14%;
+}
+
+.clothing-menu-option-header {
+    color: #ededed;
+    padding: 0.8vh;
+    width: 100%;
+    margin-top: -0.5em;
+    margin-bottom: -15px;
+}
+
+.clothing-menu-option-header>p {
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+    text-transform: uppercase;
+    font-size: 1.4vh;
+    letter-spacing: 0.1vh;
+}
+
+.clothing-menu-option-item {
+    position: relative;
+    float: left;
+    height: 50%;
+    width: 40%;
+    margin-left: 2.4vh;
+    margin-top: 2vh;
+}
+
+.clothing-menu-option-item-left {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 50%;
+    width: 33%;
+    background-color: #dc143c;
+    color: #e9e9e9;
+    text-align: center;
+    line-height: 3.6vh;
+    border-radius: .3vh;
+    transition: all 1s linear;
+}
+
+.clothing-menu-option-item-left:hover {
+    background-color: #444444;
+    cursor: pointer;
+}
+
+.clothing-menu-option-item-right {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    height: 50%;
+    width: 33%;
+    background-color: #dc143c;
+    color: #e9e9e9;
+    text-align: center;
+    line-height: 3.6vh;
+    border-radius: .3vh;
+    transition: all 1s linear;
+}
+
+.clothing-menu-option-item-right:hover {
+    background-color: #444444;
+    cursor: pointer;
+}
+
+.item-number {
+    position: absolute;
+    width: 25%;
+    height: 60%;
+    top: 2.8vh;
+    left: 5vh;
+    background: none;
+    border: none;
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+    text-transform: uppercase;
+    font-weight: bold;
+    font-size: 1vh;
+    letter-spacing: 0.1vh;
+    color: white;
+    outline: none;
+    transition: all 0.1s linear;
+}
+
+.clothing-menu-option-item-header {
+    position: absolute;
+    text-transform: uppercase;
+    font-weight: bold;
+    font-size: 1vh;
+    letter-spacing: 0.1vh;
+    color: #ededed;
+}
+
+.clothing-menu-option-item-header>p {
+    font-family: 'Poppins', sans-serif;
+    padding: 0.2vh;
+}
+
+.clothing-menu-option-buttons {
+    position: absolute;
+    bottom: 0vh;
+    width: 100%;
+    height: 3vh;
+}
+
+.clothing-menu-option-button {
+    position: relative;
+    float: right;
+    height: 100%;
+    width: 33.33%;
+    background-color: #dc143c;
+    transition: all 1s linear;
+}
+
+.clothing-menu-option-button:hover {
+    background-color: #444444;
+    cursor: pointer;
+}
+
+.clothing-menu-option-button>p {
+    line-height: 3.1vh;
+    font-size: 1.3vh;
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 0.1vh;
+    text-transform: uppercase;
+    color: #ededed;
+    text-align: center;
+}
+
+.clothing-menu-save-outfit-name {
+    display: none;
+    position: relative;
+    width: 30vh;
+    height: 18vh;
+    background-color: rgb(23 23 23 / 80%);
+    margin: 0 auto;
+    top: 40%;
+    border-radius: 0.7vh;
+}
+
+.clothing-menu-save-outfit-name-buttons {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 17%;
+    margin: 0 auto;
+    left: 0;
+    right: 0;
+}
+
+.clothing-menu-save-outfit-name-button {
+    position: relative;
+    background: #dc143c;
+    width: 50%;
+    height: 100%;
+    float: left;
+    text-align: center;
+    line-height: 3vh;
+    transition: all 1s linear;
+}
+
+.clothing-menu-save-outfit-name-button:hover {
+    background: #444444;
+    cursor: pointer;
+}
+
+.clothing-menu-save-outfit-name-button>p {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.1vh;
+    letter-spacing: 0.1vh;
+    text-transform: uppercase;
+    color: white;
+    font-weight: bold;
+}
+
+.clothing-menu-save-outfit-name-header {
+    position: relative;
+    width: 100%;
+    height: 20%;
+    text-align: center;
+    line-height: 5vh;
+}
+
+.clothing-menu-save-outfit-name-header>p {
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.7vh;
+    letter-spacing: 0.1vh;
+    text-transform: uppercase;
+    color: #ededed;
+    font-weight: bold;
+}
+
+#outfit-name {
+    position: absolute;
+    margin: 0 auto;
+    left: 0;
+    right: 0;
+    bottom: 40%;
+    background: none;
+    border: none;
+    outline: none;
+    width: 60%;
+    height: 27%;
+    text-align: center;
+    background: #444444;
+    transition: all 1s linear;
+    border-radius: .7vh;
+}
+
+#outfit-name {
+    color: #ededed;
+    font-family: sans-serif;
+    font-size: 1.75vh;
+    letter-spacing: 0.1vh;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+#outfit-name::placeholder {
+    color: rgba(255, 255, 255, 0.404);
+    font-family: 'Poppins', sans-serif;
+    font-size: 1.7vh;
+    letter-spacing: 0.1vh;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+.change-camera-buttons {
+    display: none;
+    position: absolute;
+    margin: 0 auto;
+    left: 0;
+    right: 0;
+    height: 7vh;
+    width: 20vh;
+}
+
+.change-camera-button {
+    position: relative;
+    height: 80%;
+    width: 50%;
+    float: left;
+    background-color: rgb(23 23 23 / 80%);
+    text-align: center;
+    transition: 0.08s;
+}
+
+.change-camera-button:hover {
+    background: #dc143c;
+    cursor: pointer;
+}
+
+.change-camera-button>i {
+    font-size: 3vh;
+    color: #ededed;
+    line-height: 5.5vh;
+}
+
+.change-camera-footer {
+    position: absolute;
+    bottom: 0;
+    text-align: center;
+    width: 100%;
+    height: 20%;
+    background: #dc143c;
+    line-height: 1.5vh;
+    border-bottom-left-radius: .8vh;
+    border-bottom-right-radius: .8vh;
+}
+
+.change-camera-footer>p {
+    font-family: 'Poppins', sans-serif;
+    font-weight: bold;
+    font-size: 0.8vh;
+    text-transform: uppercase;
+    color: #ededed;
+    letter-spacing: 0.1vh;
+}
+
+.slidecontainer {
+    width: 100%;
+}
+
+.slider {
+    appearance: none;
+    width: 100%;
+    height: 25px;
+    background: #d3d3d3;
+    outline: none;
+    opacity: 0.7;
+    transition: opacity .2s;
+}
+
+.slider {
+    position: absolute;
+    left: 0!important;
+    top: 1.5em!important;
+}
+
+.slider:hover {
+    opacity: 1;
+}
+
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 25px;
+    height: 25px;
+    background: #dc143c;
+    cursor: pointer;
+}
+
+.facemix-labels {
+    display: block;
+}
+
+.facemix-label-left {
+    font-size: xx-small;
+    position: absolute;
+    text-transform: uppercase;
+    letter-spacing: 0.1vh;
+    color: #ededed;
+    bottom: 0px;
+    left: 0px;
+}
+
+.facemix-label-right {
+    font-size: xx-small;
+    position: absolute;
+    text-transform: uppercase;
+    letter-spacing: 0.1vh;
+    color: #ededed;
+    bottom: 0px;
+    right: 0px;
+}
+
+/* Hallowed Hills theme override */
+:root {
+    --hh-bg: rgba(8, 10, 12, 0.92);
+    --hh-bg-soft: rgba(18, 20, 24, 0.9);
+    --hh-line: rgba(169, 132, 83, 0.35);
+    --hh-line-soft: rgba(169, 132, 83, 0.2);
+    --hh-gold: #d2b07b;
+    --hh-gold-strong: #a98453;
+    --hh-text: #f0e6d0;
+    --hh-muted: #c6b89d;
+}
+
+body {
+    font-family: 'Rajdhani', sans-serif !important;
+    color: var(--hh-text);
+}
+
+.clothing-menu-container,
+.clothing-menu-save-outfit-name {
+    background:
+        linear-gradient(180deg, rgba(10, 11, 13, 0.96), rgba(8, 9, 11, 0.93)),
+        repeating-linear-gradient(90deg, rgba(169, 132, 83, 0.05), rgba(169, 132, 83, 0.05) 1px, transparent 1px, transparent 12px) !important;
+    border: 1px solid var(--hh-line);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+
+.clothing-menu-header {
+    border-bottom: 1px solid var(--hh-line-soft);
+}
+
+.clothing-menu-header-btn,
+.clothing-menu-header-camera-btn,
+.clothing-menu-option-header,
+.clothing-menu-option-item-header,
+.facemix-label-left,
+.facemix-label-right,
+.change-camera-footer > p,
+.clothing-menu-save-outfit-name-header > p,
+#current-model p {
+    color: var(--hh-text) !important;
+}
+
+.clothing-menu-header-btn > p,
+.clothing-menu-option-header > p,
+.clothing-menu-option-button > p,
+.clothing-menu-save-outfit-name-button > p {
+    letter-spacing: 0.12vh;
+}
+
+.clothing-menu-header-btn:hover,
+.clothing-menu-header-camera-btn:hover {
+    color: var(--hh-gold) !important;
+}
+
+.selected,
+.selected-cam {
+    color: var(--hh-gold) !important;
+}
+
+.clothing-menu-option {
+    border: 1px solid transparent;
+    border-radius: 0.8vh;
+    padding: 0.2vh 0.4vh 0.8vh;
+}
+
+.clothing-menu-option:hover {
+    border-color: var(--hh-line-soft);
+    background: rgba(255, 255, 255, 0.015);
+}
+
+.clothing-menu-option-item-left,
+.clothing-menu-option-item-right,
+.clothing-menu-option-button,
+.clothing-menu-save-outfit-name-button,
+.change-camera-footer {
+    background: linear-gradient(180deg, var(--hh-gold), var(--hh-gold-strong)) !important;
+    color: #151109 !important;
+}
+
+.clothing-menu-option-item-left:hover,
+.clothing-menu-option-item-right:hover,
+.clothing-menu-option-button:hover,
+.clothing-menu-save-outfit-name-button:hover,
+.clothing-menu-outfit-option-button:hover,
+.clothing-menu-myOutfit-option-button:hover,
+.clothing-menu-myOutfit-option-button-remove:hover,
+.change-camera-button:hover {
+    background: linear-gradient(180deg, #e0c394, #b8905b) !important;
+    color: #0f0d08 !important;
+}
+
+.clothing-menu-outfit-option-button,
+.clothing-menu-myOutfit-option-button,
+.clothing-menu-myOutfit-option-button-remove,
+.change-camera-button {
+    background: rgba(20, 22, 26, 0.95) !important;
+    border: 1px solid var(--hh-line-soft);
+}
+
+.item-number,
+#outfit-name {
+    color: var(--hh-text) !important;
+}
+
+#outfit-name {
+    background: rgba(20, 22, 26, 0.9) !important;
+    border: 1px solid var(--hh-line-soft);
+}
+
+#outfit-name::placeholder {
+    color: var(--hh-muted) !important;
+}
+
+.slider {
+    background: rgba(34, 37, 43, 0.9) !important;
+}
+
+.slider::-webkit-slider-thumb {
+    background: var(--hh-gold) !important;
+    border: 1px solid var(--hh-gold-strong);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--hh-gold), var(--hh-gold-strong)) !important;
+    border-radius: 999px;
+}
+
+/* Hallowed Hills full layout rebuild */
+.container {
+    position: relative;
+    overflow: hidden;
+}
+
+.hh-scene-backdrop {
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 16% 20%, rgba(210, 176, 123, 0.08), transparent 40%),
+        radial-gradient(circle at 90% 90%, rgba(210, 176, 123, 0.06), transparent 36%);
+    backdrop-filter: none;
+    z-index: 0;
+    display: none;
+    pointer-events: none;
+}
+
+.hh-brand {
+    position: fixed;
+    top: 3.8vh;
+    left: 9vw;
+    z-index: 5;
+    color: var(--hh-text);
+    pointer-events: none;
+    display: none;
+}
+
+.hh-brand-title {
+    font-family: 'Cinzel', serif;
+    font-size: 4.6vh;
+    letter-spacing: 0.18vh;
+    color: var(--hh-gold);
+    line-height: 1;
+    text-shadow: 0 6px 28px rgba(0, 0, 0, 0.55);
+}
+
+.hh-brand-sub {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.5vh;
+    letter-spacing: 0.22vh;
+    text-transform: uppercase;
+    color: var(--hh-muted);
+    margin-top: 0.4vh;
+}
+
+.hh-preview-panel {
+    position: fixed;
+    right: 9vw;
+    top: 11.5vh;
+    width: 49vw;
+    height: 76vh;
+    border: 1px solid var(--hh-line);
+    border-radius: 1.2vh;
+    overflow: hidden;
+    z-index: 2;
+    background:
+        linear-gradient(180deg, rgba(8, 10, 14, 0.26), rgba(8, 10, 14, 0.62)),
+        url('https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+    box-shadow: 0 26px 80px rgba(0, 0, 0, 0.62);
+    display: none;
+}
+
+.hh-preview-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(110deg, rgba(8, 10, 13, 0.1) 0%, rgba(8, 10, 13, 0.45) 60%, rgba(8, 10, 13, 0.75) 100%);
+}
+
+.hh-preview-caption {
+    position: absolute;
+    left: 1.8vh;
+    bottom: 1.6vh;
+    font-family: 'Rajdhani', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.16vh;
+    font-size: 1.3vh;
+    color: rgba(240, 230, 208, 0.86);
+}
+
+.clothing-menu-container {
+    width: 33vw !important;
+    height: 76vh !important;
+    top: 11.5vh !important;
+    left: 9vw !important;
+    right: auto !important;
+    margin: 0 !important;
+    border-radius: 1.2vh !important;
+    z-index: 4;
+}
+
+.clothing-menu-header {
+    top: 0.8vh !important;
+    width: 95% !important;
+    margin: 0 auto;
+}
+
+.clothing-menu-header-btn {
+    top: 2vh !important;
+}
+
+.clothing-menu-header-cameras {
+    top: 4.6vh !important;
+    left: 0.6vh;
+    width: 95% !important;
+}
+
+.clothing-menu-character-container,
+.clothing-menu-clothing-container,
+.clothing-menu-accessoires-container,
+.clothing-menu-hair-container,
+.clothing-menu-roomOutfits-container,
+.clothing-menu-myOutfits-container {
+    top: 12.2vh !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 94% !important;
+    height: 56.5vh !important;
+    border-top: 1px solid var(--hh-line-soft);
+    padding-top: 0.4vh;
+}
+
+.clothing-menu-option {
+    min-height: 8.8vh;
+}
+
+.clothing-menu-option-item {
+    margin-top: 1.5vh !important;
+}
+
+.clothing-menu-option-item-left,
+.clothing-menu-option-item-right {
+    clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+}
+
+.clothing-menu-option-buttons {
+    width: 94% !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto;
+    bottom: 1.1vh !important;
+    height: 4vh !important;
+}
+
+.clothing-menu-option-button {
+    border: 1px solid rgba(164, 128, 76, 0.55);
+    height: 100%;
+}
+
+.clothing-menu-option-button > p {
+    line-height: 3.7vh !important;
+    font-size: 1.25vh !important;
+    font-weight: 700;
+    color: #16120a !important;
+}
+
+.change-camera-buttons {
+    display: none !important;
+    left: auto !important;
+    right: 9vw !important;
+    top: 89vh !important;
+    width: 16vh !important;
+    height: 5.2vh !important;
+    z-index: 6;
+}
+
+body.hh-clothing-open .hh-scene-backdrop,
+body.hh-clothing-open .hh-brand,
+body.hh-clothing-open .hh-preview-panel {
+    display: block;
+}
+
+.change-camera-button {
+    border: 1px solid var(--hh-line-soft);
+    background: rgba(12, 14, 18, 0.9) !important;
+}
+
+.change-camera-button > i {
+    color: var(--hh-gold) !important;
+    line-height: 4.1vh !important;
+    font-size: 2.1vh !important;
+}
+
+.change-camera-footer {
+    background: rgba(10, 12, 16, 0.95) !important;
+    border-top: 1px solid var(--hh-line-soft);
+}
+
+.change-camera-footer > p {
+    color: var(--hh-muted) !important;
+}
+
+@media (max-width: 1280px) {
+    .hh-preview-panel {
+        width: 44vw;
+    }
+    .clothing-menu-container {
+        width: 39vw !important;
+    }
+}
+
+/* Live preview + fullscreen correction */
+body.hh-clothing-open .change-camera-buttons {
+    display: block !important;
+}
+
+.hh-brand {
+    top: 2.2vh;
+    left: 3.2vw;
+}
+
+.hh-brand-title {
+    font-size: 5vh;
+}
+
+.clothing-menu-container {
+    top: 6vh !important;
+    left: 3.2vw !important;
+    width: 36vw !important;
+    height: 90vh !important;
+}
+
+.clothing-menu-character-container,
+.clothing-menu-clothing-container,
+.clothing-menu-accessoires-container,
+.clothing-menu-hair-container,
+.clothing-menu-roomOutfits-container,
+.clothing-menu-myOutfits-container {
+    height: 69vh !important;
+}
+
+.hh-preview-panel {
+    top: 6vh;
+    right: 3.2vw;
+    width: 57vw;
+    height: 90vh;
+    border: 1px solid rgba(169, 132, 83, 0.42);
+    background: transparent !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02), 0 14px 50px rgba(0, 0, 0, 0.35);
+}
+
+.hh-preview-overlay {
+    background:
+        radial-gradient(circle at 50% 50%, rgba(6, 7, 10, 0) 48%, rgba(6, 7, 10, 0.08) 82%, rgba(6, 7, 10, 0.14) 100%),
+        linear-gradient(180deg, rgba(6, 7, 10, 0.02), rgba(6, 7, 10, 0.05));
+    pointer-events: none;
+}
+
+.hh-preview-caption {
+    background: rgba(8, 10, 14, 0.45);
+    border: 1px solid rgba(169, 132, 83, 0.28);
+    border-radius: 999px;
+    padding: 0.45vh 1vh;
+}
+
+@media (max-width: 1280px) {
+    .clothing-menu-container {
+        width: 41vw !important;
+    }
+    .hh-preview-panel {
+        width: 52vw;
+    }
+}

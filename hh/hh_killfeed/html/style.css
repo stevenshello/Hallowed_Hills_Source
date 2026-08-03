@@ -1,0 +1,32 @@
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Trebuchet MS', 'Segoe UI', Tahoma, sans-serif; }
+body { background: transparent; overflow: hidden; }
+
+.killfeed {
+  position: absolute;
+  right: 2.0vw;
+  top: 36vh;
+  width: min(28vw, 520px);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.entry {
+  background: rgba(78, 35, 136, 0.58);
+  border: 1px solid rgba(220, 173, 255, 0.35);
+  border-radius: 9px;
+  padding: 8px 10px;
+  color: #f8eeff;
+  font-size: 13px;
+  text-shadow: 0 1px 1px rgba(0,0,0,0.3);
+  animation: fadeIn 0.14s ease;
+}
+.tag { color: #ffd5ff; font-weight: 700; margin-right: 6px; }
+.killer { color: #d59aff; font-weight: 700; }
+.victim { color: #ffb8de; font-weight: 700; }
+.weapon { color: #cbc0da; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}

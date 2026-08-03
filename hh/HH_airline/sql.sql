@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS hd_airline_pilots (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  citizenid VARCHAR(64) NOT NULL UNIQUE,
+  xp INT NOT NULL DEFAULT 0,
+  flights INT NOT NULL DEFAULT 0,
+  last_rank VARCHAR(32) DEFAULT 'Student'
+);
+
+CREATE TABLE IF NOT EXISTS hd_airline_rentals (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  citizenid VARCHAR(64) NOT NULL,
+  netid INT NOT NULL,
+  model VARCHAR(64) NOT NULL,
+  deposit INT NOT NULL,
+  returned TINYINT(1) NOT NULL DEFAULT 0
+);

@@ -1,0 +1,15 @@
+Hallowed Hills - Cannabis Wax inventory compatibility patch
+
+Changed files:
+- html/index.html
+  * Shows Use on existing weed_wax / hh_wax stacks even if their stored UI flag predates the usable-item update.
+- html/app.js
+  * Allows the Use action through for HH wax items.
+  * Replaces the raw internal wax metadata tooltip with player-facing strain/quality/batch details.
+
+Requires:
+- hh_drugs_weed_lab_chain_v3_usable_wax or later enabled to provide the actual wax use/effect handler.
+
+Install:
+- Replace the qb-inventory resource folder.
+- Restart qb-inventory and hh_drugs, or restart the server.

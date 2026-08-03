@@ -1,0 +1,67 @@
+====================================
+    Gang System Database Setup
+====================================
+
+This file contains configuration settings for the setup_database.bat script.
+
+HOW TO USE:
+1. Edit the values below to match your XAMPP setup
+2. Save this file
+3. Run setup_database.bat
+
+CONFIG SETTINGS:
+===============
+
+HOST=localhost
+MYSQL Server Host (usually localhost for XAMPP)
+
+USER=root
+MYSQL Username (usually root for XAMPP)
+
+PASSWORD=
+MYSQL Password (usually blank/empty for XAMPP)
+
+DATABASE=qbcore
+Your QBCore database name
+
+PORT=3306
+MYSQL Port (usually 3306 for XAMPP)
+
+===============
+EXAMPLE CONFIGS:
+===============
+
+For XAMPP default setup:
+HOST=localhost
+USER=root
+PASSWORD=
+DATABASE=qbcore
+PORT=3306
+
+For remote MySQL server:
+HOST=your-server.com
+USER=remote_user
+PASSWORD=your_password_here
+DATABASE=qbcore
+PORT=3306
+
+For local development with different port:
+HOST=localhost
+USER=root
+PASSWORD=mypassword
+DATABASE=qbcore_dev
+PORT=3307
+
+===============
+TROUBLESHOOTING:
+===============
+
+If script fails:
+1. Make sure XAMPP MySQL is running
+2. Check your database exists in phpMyAdmin
+3. Verify these settings match your setup
+4. Try running XAMPP/MySQL as Administrator
+5. Check Windows Firewall isn't blocking connections
+
+For help with FiveM/QBCore setup, visit:
+https://docs.qbcore.org/

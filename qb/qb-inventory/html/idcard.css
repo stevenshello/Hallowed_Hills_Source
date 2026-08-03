@@ -1,0 +1,161 @@
+#identity-card-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    color: #f7f1e7;
+    font-family: Arial, Helvetica, sans-serif;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+#identity-card-overlay.visible { display: flex; animation: idcardFade .2s ease-out; }
+
+.identity-card-shell {
+    position: relative;
+    width: 550px;
+    height: 320px;
+    margin-left: 42%;
+    margin-top: 22%;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    border: 3px solid rgba(230, 184, 104, .82);
+    box-shadow: inset 0 0 0 2px rgba(22, 29, 38, .95), inset 0 0 90px rgba(0, 0, 0, .58);
+    background: linear-gradient(120deg, #101720 0%, #18222c 47%, #0b1017 100%);
+}
+
+.identity-card-shell::before, .identity-card-shell::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+}
+.identity-card-shell::before { inset: 0; opacity: .25; background-image: repeating-linear-gradient(135deg, transparent 0 18px, rgba(255,255,255,.04) 19px 20px); }
+.identity-card-shell::after { inset: 12px; border: 1px solid rgba(245, 211, 148, .25); }
+
+.identity-portrait {
+    position: relative;
+    height: 320px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,.03), rgba(0,0,0,.7)), radial-gradient(ellipse at 50% 34%, #555e66 0 15%, #1e2933 35%, #0e1319 74%);
+    background-size: cover;
+    background-position: center;
+}
+
+/* Character mugshot canvas/image */
+.portrait-mugshot {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    z-index: 1;
+}
+
+.portrait-avatar { 
+    position: relative;
+    width: 100%; 
+    height: 100%; 
+    opacity: .85; 
+    filter: drop-shadow(0 0 26px rgba(0,0,0,.86)); 
+    z-index: 1;
+}
+.portrait-avatar .head { fill: #182029; stroke: #dcb66e; stroke-width: 2; }
+.portrait-avatar .body { fill: #10171e; stroke: #dcb66e; stroke-width: 2; }
+.portrait-stamp { 
+    position: absolute; 
+    left: 15px; 
+    bottom: 15px; 
+    letter-spacing: .2em; 
+    font-size: 9px; 
+    color: #f0cf91;
+    z-index: 2;
+}
+
+.identity-details { 
+    position: relative; 
+    z-index: 1; 
+    display: flex; 
+    flex-direction: column; 
+    padding: 20px 25px; 
+}
+.identity-topline { 
+    display: flex; 
+    justify-content: space-between; 
+    gap: 12px; 
+    padding-bottom: 12px; 
+    border-bottom: 1px solid rgba(244, 209, 142, .45); 
+    color: #f0cf91; 
+    font-size: 10px; 
+    font-weight: 700; 
+    letter-spacing: .18em; 
+}
+.identity-place { 
+    text-align: right; 
+    color: rgba(247,241,231,.7); 
+    font-weight: 400; 
+}
+.identity-name { 
+    margin: 15px 0 12px; 
+    color: #fff8e8; 
+    font-family: Georgia, 'Times New Roman', serif; 
+    font-size: 24px; 
+    line-height: .94; 
+    letter-spacing: -.045em; 
+    text-transform: uppercase; 
+}
+.identity-grid { 
+    display: grid; 
+    grid-template-columns: repeat(2, minmax(0, 1fr)); 
+    gap: 10px 15px; 
+    max-width: 100%; 
+}
+.identity-field { 
+    min-width: 0; 
+    padding-bottom: 8px; 
+    border-bottom: 1px solid rgba(255,255,255,.16); 
+}
+.identity-field--wide { grid-column: 1 / -1; }
+.identity-label { 
+    display: block; 
+    margin-bottom: 4px; 
+    color: #e8bf72; 
+    font-size: 9px; 
+    font-weight: 700; 
+    letter-spacing: .16em; 
+    text-transform: uppercase; 
+}
+.identity-value { 
+    display: block; 
+    overflow: hidden; 
+    color: #fff; 
+    font-size: 13px; 
+    font-weight: 600; 
+    text-overflow: ellipsis; 
+    white-space: nowrap; 
+}
+.identity-footer { 
+    display: flex; 
+    justify-content: space-between; 
+    gap: 12px; 
+    margin-top: auto; 
+    padding-top: 15px; 
+    color: rgba(255,255,255,.48); 
+    font-size: 8px; 
+    letter-spacing: .12em; 
+    text-transform: uppercase; 
+}
+
+@keyframes idcardFade { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 760px) { 
+    .identity-card-shell { grid-template-columns: 1fr; margin-left: 0; } 
+    .identity-portrait { display: none; } 
+    .identity-details { min-height: 100vh; } 
+    .identity-grid { gap: 18px; } 
+}

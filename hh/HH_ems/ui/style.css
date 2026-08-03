@@ -1,0 +1,114 @@
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+}
+
+.hidden {
+    display: none !important;
+}
+
+#mdt-root {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 6vh;
+}
+
+.panel {
+    width: 900px;
+    max-height: 80vh;
+    overflow: auto;
+    background: rgba(16, 20, 26, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 16px;
+    color: #f1f5f9;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.panel-header h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.panel-subtitle {
+    margin-top: 4px;
+    margin-bottom: 12px;
+    color: #94a3b8;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead th {
+    text-align: left;
+    padding: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+tbody td {
+    padding: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.status-open {
+    color: #fbbf24;
+}
+
+.status-claimed {
+    color: #22c55e;
+}
+
+button {
+    border: 0;
+    border-radius: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.ghost {
+    background: transparent;
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.claim-btn {
+    background: #2563eb;
+    color: #fff;
+}
+
+.claim-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.route-btn {
+    background: #334155;
+    color: #fff;
+    margin-left: 6px;
+}
+
+.empty {
+    text-align: center;
+    padding: 20px 10px;
+    color: #94a3b8;
+}

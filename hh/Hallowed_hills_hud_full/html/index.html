@@ -1,0 +1,189 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="style_v4.css" />
+  <title>Hallowed Hills HUD</title>
+</head>
+<body>
+  <div id="hudRoot" class="hud-root">
+    <div id="topInfo" class="top-info">
+      <div class="top-head">
+        <div class="top-identity">
+          <div id="topName" class="top-name">Player Name</div>
+          <div id="topId" class="top-id">ID 0</div>
+        </div>
+        <div class="top-time-wrap">
+          <div id="topTime" class="top-time">00:00</div>
+          <div id="topDate" class="top-date">00.00.0000</div>
+        </div>
+      </div>
+      <div class="top-money-row">
+        <div class="money-block">
+          <div class="money-label"><i class="bi bi-cash-stack"></i> Cash</div>
+          <div id="topCash" class="money-val">$0</div>
+        </div>
+        <div class="money-block">
+          <div class="money-label"><i class="bi bi-bank"></i> Bank</div>
+          <div id="topBank" class="money-val">$0</div>
+        </div>
+      </div>
+      <div class="top-job-row">
+        <i class="bi bi-briefcase-fill"></i>
+        <span id="topJob">Unemployed</span>
+      </div>
+    </div>
+
+    <div id="leftHud" class="left-hud" style="border:0;background:transparent;">
+      <div class="map-frame">
+        <div class="map-chip"><i class="bi bi-compass"></i> Live GTA Map</div>
+        <div class="gauges-row">
+          <div class="gauge-wrap">
+            <div id="foodGauge" class="gauge food">
+              <div class="gauge-core"><i id="iconFood" class="bi bi-cup-straw"></i></div>
+            </div>
+          </div>
+
+          <div class="gauge-wrap">
+            <div id="waterGauge" class="gauge water">
+              <div class="gauge-core"><i id="iconWater" class="bi bi-droplet-fill"></i></div>
+            </div>
+          </div>
+
+          <div class="gauge-wrap">
+            <div id="micGauge" class="gauge mic">
+              <div class="gauge-core"><i id="iconVoice" class="bi bi-mic-fill"></i></div>
+            </div>
+          </div>
+
+          <div class="gauge-wrap">
+            <div id="oxygenGauge" class="gauge oxygen">
+              <div class="gauge-core"><i id="iconOxygen" class="bi bi-lungs-fill"></i></div>
+            </div>
+          </div>
+
+          <div class="gauge-wrap">
+            <div id="staminaGauge" class="gauge stamina">
+              <div class="gauge-core"><i id="iconStamina" class="bi bi-person-running"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bars-row">
+        <div class="bar-block">
+          <div class="bar-head">
+            <span class="bar-label health-label"><i class="bi bi-heart-fill"></i> Health</span>
+            <span id="healthText">100%</span>
+          </div>
+          <div class="bar-track"><div id="healthBar" class="bar-fill health" style="width:100%;"></div></div>
+        </div>
+
+        <div class="bar-block">
+          <div class="bar-head">
+            <span class="bar-label armor-label"><i class="bi bi-shield-fill"></i> Armor</span>
+            <span id="armorText">0%</span>
+          </div>
+          <div class="bar-track"><div id="armorBar" class="bar-fill armor" style="width:0%;"></div></div>
+        </div>
+      </div>
+
+      <div id="hudExtras" class="extra-row hidden">
+        <span><i class="bi bi-geo-alt-fill"></i> GPS</span>
+        <span><i class="bi bi-broadcast-pin"></i> Radio</span>
+        <span><i class="bi bi-activity"></i> Status</span>
+      </div>
+    </div>
+
+    <div id="speedo" class="speedo hidden" style="border:0;background:transparent;">
+      <div id="speedStreet" class="speed-street"><i class="bi bi-geo-alt-fill"></i> Unknown Street</div>
+      <div class="speedo-head">
+        <span>Speedometer</span>
+        <i id="vehicleStateIcon" class="bi bi-car-front-fill vehicle-state healthy"></i>
+      </div>
+
+      <div class="speed-body">
+        <div class="speed-ring-bg"></div>
+        <div id="speedArc" class="speed-ring-arc"></div>
+        <div id="fuelBadge" class="fuel-badge">
+          <i class="bi bi-fuel-pump-fill"></i>
+          <span id="fuelVal">100%</span>
+        </div>
+        <div class="speed-center">
+          <div id="speedVal" class="speed-val">0</div>
+          <div class="speed-unit">MPH</div>
+        </div>
+      </div>
+
+      <div class="seatbelt-row">
+        <div class="seatbelt-label"><i class="bi bi-person-bounding-box"></i> Seatbelt</div>
+        <span id="seatbeltState" class="seatbelt-state off">OFF</span>
+      </div>
+    </div>
+
+    <div id="configMenu" class="config-menu hidden">
+      <div class="config-head">
+        <h3>HUD Settings</h3>
+        <button id="closeMenu" type="button">X</button>
+      </div>
+
+      <label for="gaugeMode">Gauge Mode</label>
+      <select id="gaugeMode">
+        <option value="ring">Ring</option>
+        <option value="solid">Solid</option>
+      </select>
+
+      <label for="iconPack">Icon Pack</label>
+      <select id="iconPack">
+        <option value="classic">Classic</option>
+        <option value="modern">Modern</option>
+        <option value="outline">Outline</option>
+      </select>
+
+      <label for="leftOpacity">Left Panel Opacity</label>
+      <select id="leftOpacity">
+        <option value="0.00">Off</option>
+        <option value="0.08">Very Low</option>
+        <option value="0.14">Low</option>
+        <option value="0.20">Medium</option>
+      </select>
+
+      <label for="borderOpacity">Border Opacity</label>
+      <select id="borderOpacity">
+        <option value="0.00">Off</option>
+        <option value="0.02">Ultra Low</option>
+        <option value="0.03">Very Low</option>
+        <option value="0.06">Low</option>
+        <option value="0.10">Medium</option>
+      </select>
+
+      <label for="speedoOpacity">Speedometer Opacity</label>
+      <select id="speedoOpacity">
+        <option value="0.00">Ultra Transparent</option>
+        <option value="0.02">Low</option>
+        <option value="0.05">Medium</option>
+      </select>
+
+      <label for="mapMode">Map Mode</label>
+      <select id="mapMode">
+        <option value="square">Square</option>
+        <option value="circle">Circle</option>
+      </select>
+
+      <label for="extraIcons">Extra HUD Icons</label>
+      <select id="extraIcons">
+        <option value="off">Off</option>
+        <option value="on">On</option>
+      </select>
+
+      <button id="saveHud" type="button">Save</button>
+      <p>Use <b>/hud</b> to toggle top panel and <b>/hudmenu</b> to open/close.</p>
+    </div>
+  </div>
+
+  <script src="app_v4.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hallowed Hills MDT</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div id="app" class="hidden">
+        <div class="frame">
+            <header>
+                <h1>Hallowed Hills MDT</h1>
+                <button id="closeBtn">Close</button>
+            </header>
+
+            <nav>
+                <button data-tab="dashboard">Dashboard</button>
+                <button data-tab="search">Search</button>
+                <button data-tab="warrants">Warrants</button>
+                <button data-tab="bolos">BOLOs</button>
+                <button data-tab="incidents">Incidents</button>
+                <button data-tab="tickets">Tickets</button>
+                <button data-tab="dojdoc">DOJ/DOC</button>
+                <button data-tab="code">Criminal Code</button>
+                <button data-tab="manage">Manage</button>
+            </nav>
+
+            <main>
+                <section id="dashboard" class="tab active"></section>
+                <section id="search" class="tab"></section>
+                <section id="warrants" class="tab"></section>
+                <section id="bolos" class="tab"></section>
+                <section id="incidents" class="tab"></section>
+                <section id="tickets" class="tab"></section>
+                <section id="dojdoc" class="tab"></section>
+                <section id="code" class="tab"></section>
+                <section id="manage" class="tab"></section>
+            </main>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

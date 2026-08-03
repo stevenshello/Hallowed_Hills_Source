@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hallowed Hills City Terminal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="hidden">
+    <div class="pause-menu">
+      <header class="topbar">
+        <div class="brand">
+          <div class="badge">HH</div>
+          <div>
+            <div id="terminalName" class="brand-title">Hallowed Hills City Network</div>
+            <div id="subtitle" class="brand-subtitle">Emergency / Civilian Session Terminal</div>
+          </div>
+        </div>
+
+        <div class="top-status">
+          <div class="status-pill online">City Online</div>
+          <div id="playerIdTop" class="status-pill">ID 0</div>
+          <div id="onlineTop" class="status-pill">0 Players</div>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="sidebar">
+          <section class="player-card panel">
+            <div class="avatar">👤</div>
+            <div class="label">Current Citizen</div>
+            <div id="playerName" class="value">Citizen</div>
+            <div id="playerSmall" class="small">Session connected to Hallowed Hills RP.</div>
+          </section>
+
+          <nav class="menu-stack panel">
+            <button class="menu-btn active" data-action="resume"><span class="icon">▶</span>Resume</button>
+            <button class="menu-btn" data-action="map"><span class="icon">🗺</span>Map</button>
+            <button class="menu-btn" data-action="rules" data-url-key="rules"><span class="icon">📜</span>Rules</button>
+            <button class="menu-btn" data-action="discord" data-url-key="discord"><span class="icon">💬</span>Discord</button>
+            <button class="menu-btn" data-action="report" data-url-key="report"><span class="icon">🚨</span>Report</button>
+            <button class="menu-btn" data-action="settings"><span class="icon">⚙</span>Settings</button>
+            <button class="menu-btn danger" data-action="disconnect"><span class="icon">⏻</span>Disconnect</button>
+          </nav>
+
+          <section class="footer-hint panel">
+            ESC closes this menu. External links are also posted in chat for easy copy/paste.
+          </section>
+        </aside>
+
+        <main class="main">
+          <section class="hero panel">
+            <div class="hero-kicker">Secure Pause Interface</div>
+            <h1 class="hero-title">City Terminal<br><span>Pause Menu</span></h1>
+            <p class="hero-desc">
+              A clean government-style pause menu for Hallowed Hills. Use the terminal actions below to return, open map, view rules, join Discord, or contact staff.
+            </p>
+          </section>
+
+          <section class="tile-grid">
+            <article class="tile panel" data-action="resume">
+              <div class="tile-top">
+                <span class="icon">▶</span>
+                <span class="tile-code">SYS-001</span>
+              </div>
+              <div class="tile-name">Resume Session</div>
+              <p class="tile-text">Return to active roleplay and close the terminal overlay.</p>
+            </article>
+
+            <article class="tile panel" data-action="map">
+              <div class="tile-top">
+                <span class="icon">🗺</span>
+                <span class="tile-code">NAV-104</span>
+              </div>
+              <div class="tile-name">Open City Map</div>
+              <p class="tile-text">Open the GTA pause menu/map interface.</p>
+            </article>
+
+            <article class="tile panel" data-action="rules" data-url-key="rules">
+              <div class="tile-top">
+                <span class="icon">📜</span>
+                <span class="tile-code">LAW-210</span>
+              </div>
+              <div class="tile-name">Rules & Laws</div>
+              <p class="tile-text">Open server rules and roleplay expectations.</p>
+            </article>
+
+            <article class="tile panel" data-action="report" data-url-key="report">
+              <div class="tile-top">
+                <span class="icon">🚨</span>
+                <span class="tile-code">REP-911</span>
+              </div>
+              <div class="tile-name">Submit Report</div>
+              <p class="tile-text">Open the report form link and post it in chat.</p>
+            </article>
+          </section>
+        </main>
+
+        <aside class="rightbar">
+          <section class="info-panel panel">
+            <div class="label">Character Data</div>
+            <div class="stat-row"><span class="stat-name">Name</span><span id="statName" class="stat-value">Citizen</span></div>
+            <div class="stat-row"><span class="stat-name">Job</span><span id="statJob" class="stat-value">Civilian</span></div>
+            <div class="stat-row"><span class="stat-name">Cash</span><span id="statCash" class="stat-value">$0</span></div>
+            <div class="stat-row"><span class="stat-name">Bank</span><span id="statBank" class="stat-value">$0</span></div>
+          </section>
+
+          <section class="announcement panel">
+            <div class="label">Broadcast</div>
+            <div class="announcement-title">Welcome to Hallowed Hills</div>
+            <p class="announcement-text">Respect RP, use common sense, and do not drive like every mailbox owes you money.</p>
+          </section>
+
+          <section class="terminal-log panel">
+            <div class="log-line"><span>&gt;</span> nui_terminal_loaded=true</div>
+            <div class="log-line"><span>&gt;</span> citizen_profile=active</div>
+            <div class="log-line"><span>&gt;</span> discord_link=ready</div>
+            <div class="log-line"><span>&gt;</span> report_system=standby</div>
+            <div class="log-line"><span>&gt;</span> map_access=enabled</div>
+            <div class="log-line"><span>&gt;</span> esc_close=enabled</div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,576 @@
+local QBCore = exports['qb-core']:GetCoreObject()
+local usingTarget = GetResourceState('qb-target') ~= 'missing'
+local usingQBMenu = GetResourceState('qb-menu') ~= 'missing'
+local usingProgressBar = GetResourceState('qb-progressbar') ~= 'missing'
+local usingOxLib = GetResourceState('ox_lib') ~= 'missing' -- for fallback progress/menus
+
+local isLoggedIn = LocalPlayer and LocalPlayer.state and LocalPlayer.state.isLoggedIn or false
+RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function() isLoggedIn = true end)
+RegisterNetEvent('QBCore:Client:OnPlayerUnload', function() isLoggedIn = false end)
+
+-- Ensure we detect login state even if the resource (re)starts after the player loads
+CreateThread(function() -- login bootstrap
+    Wait(500)
+    local pd = QBCore.Functions.GetPlayerData()
+    if pd and pd.citizenid then
+        isLoggedIn = true
+    end
+end)
+
+
+local OwnerGang = nil      -- set by server on load/change
+local RobberyState = {
+    active = false,
+    route = {},            -- list of house indices
+    current = 1,
+    vanNetId = nil,
+    startedAt = 0,
+    cooldownMs = 5000
+}
+
+local LastRobberyStart = 0
+
+local function vec3OrNil(v)
+    if not v then return nil end
+    if type(v) == 'vector3' then return v end
+    if type(v) == 'table' and v.x and v.y and v.z then
+        return vector3(tonumber(v.x) or 0.0, tonumber(v.y) or 0.0, tonumber(v.z) or 0.0)
+    end
+    return nil
+end
+
+local function getPedCoords()
+    local ped = PlayerPedId()
+    if not ped or ped == 0 or not DoesEntityExist(ped) then return nil end
+    local c = GetEntityCoords(ped)
+    if not c or (c.x == 0.0 and c.y == 0.0 and c.z == 0.0) then return nil end
+    return c
+end
+
+local function safeDist(a, b)
+    a = vec3OrNil(a); b = vec3OrNil(b)
+    if not a or not b then return nil end
+    return #(a - b)
+end
+
+-- Create pawn shop blip
+CreateThread(function()
+    local blip = AddBlipForCoord(412.12, 314.75, 103.02)
+    SetBlipSprite(blip, 207) -- Dollar sign sprite
+    SetBlipDisplay(blip, 4)
+    SetBlipScale(blip, 0.8)
+    SetBlipColour(blip, 15) -- Orange color
+    SetBlipAsShortRange(blip, true)
+    BeginTextCommandSetBlipName('STRING')
+    AddTextComponentString('Haunted Dreams Pawn')
+    EndTextCommandSetBlipName(blip)
+end)
+
+local function DrawText3D(x, y, z, text)
+    local onScreen,_x,_y = World3dToScreen2d(x, y, z)
+    local px,py,pz = table.unpack(GetGameplayCamCoords())
+    if onScreen then
+        SetTextScale(0.35, 0.35)
+        SetTextFont(4)
+        SetTextProportional(1)
+        SetTextColour(255, 255, 255, 215)
+        SetTextEntry("STRING")
+        SetTextCentre(1)
+        AddTextComponentString(text)
+        DrawText(_x,_y)
+        local factor = (string.len(text)) / 370
+        DrawRect(_x,_y+0.0125, 0.015+ factor, 0.03, 0, 0, 0, 100)
+    end
+end
+
+-- Receive owner from server
+RegisterNetEvent('hd_pawnrobbery:client:SetOwner', function(gangName)
+    OwnerGang = gangName
+end)
+
+RegisterNetEvent('hd_pawnrobbery:client:SetRoute', function(route, netId, expiresAt)
+    RobberyState.active = true
+    RobberyState.route = route or {}
+    RobberyState.current = 1
+    RobberyState.vanNetId = netId
+    RobberyState.expiresAt = expiresAt or (GetGameTimer() + 900000)
+
+    if route and #route > 0 then
+        local first = Config.Houses[route[1]]
+        if first and first.coords then SetNewWaypoint(first.coords.x, first.coords.y) end
+    end
+
+    -- Only try to warp into vehicle if we have a valid netId and vehicle exists
+    if netId and netId ~= 0 then
+        Citizen.CreateThread(function()
+            local attempts = 0
+            local maxAttempts = 10
+            local veh = nil
+
+            while attempts < maxAttempts and (not veh or veh == 0 or not DoesEntityExist(veh)) do
+                Wait(200) -- Wait 200ms between checks
+                veh = NetworkGetEntityFromNetworkId(netId)
+                attempts = attempts + 1
+            end
+
+            -- Final check after all attempts
+            if veh and veh ~= 0 and DoesEntityExist(veh) then
+                local ped = PlayerPedId()
+                TaskWarpPedIntoVehicle(ped, veh, -1)
+            else
+                QBCore.Functions.Notify('Service vehicle is unavailable. You can still complete the robbery on foot.', 'warning')
+            end
+        end)
+    end
+
+    QBCore.Functions.Notify(Locale.start_ok, 'success')
+end)
+
+RegisterNetEvent('hd_pawnrobbery:client:FinishHouse', function(nextIndex)
+    RobberyState.current = nextIndex
+    if RobberyState.current > #RobberyState.route then
+            if Config and Config.PawnShop and Config.PawnShop.tablet then SetNewWaypoint(Config.PawnShop.tablet.x, Config.PawnShop.tablet.y) end
+        QBCore.Functions.Notify(Locale.route_done, 'success')
+    end
+end)
+
+RegisterNetEvent('hd_pawnrobbery:client:CancelRobbery', function()
+    RobberyState.active = false
+    RobberyState.route = {}
+    RobberyState.current = 1
+    RobberyState.vanNetId = nil
+    RobberyState.startedAt = 0
+end)
+
+-- Premium sell flow (opens simple list using qb-menu or ox_lib)
+local function openPremiumSell()
+    TriggerServerEvent('hd_pawnrobbery:server:PremiumSell')
+end
+
+-- Start robbery (request server -> spawn van + route)
+local function startRobbery()
+    if RobberyState.active then
+        QBCore.Functions.Notify(Locale.already_active, 'error')
+        return
+    end
+    local now = GetGameTimer()
+    if (now - LastRobberyStart) < 3000 then -- 3s cooldown
+        QBCore.Functions.Notify("Please wait before starting another robbery.", "error")
+        return
+    end
+    LastRobberyStart = now
+    TriggerServerEvent('hd_pawnrobbery:server:StartRobbery')
+end
+
+-- Return van (delete)
+local function returnVan()
+    if not RobberyState.vanNetId then return end
+    TriggerServerEvent('hd_pawnrobbery:server:ReturnVan', RobberyState.vanNetId)
+end
+
+-- Purchase pawnshop for gang
+local function purchasePawn()
+    TriggerServerEvent('hd_pawnrobbery:server:PurchasePawn')
+end
+
+-- Tablet menu
+local function openTabletMenu()
+    local Player = QBCore.Functions.GetPlayerData()
+    local gang = Player and Player.gang and Player.gang.name or nil
+    local isOwner = OwnerGang and gang and (OwnerGang == gang)
+
+    local entries = {}
+    if not OwnerGang then
+        table.insert(entries, { header = Config.PawnShop.label, isMenuHeader = true })
+        table.insert(entries, { header = "Start House Robbery", txt = "Spawn Burrito and assign houses", params = { event = 'hd_pawnrobbery:client:_start' } })
+        table.insert(entries, { header = "Sell Items", txt = "Sell robbed items for cash", params = { event = 'hd_pawnrobbery:client:_sellPublic' } })
+        table.insert(entries, { header = ("Purchase ($%s)"):format(Config.PurchasePrice), txt = "Gang-owned business", params = { event = 'hd_pawnrobbery:client:_buy' } })
+    else
+        table.insert(entries, { header = Config.PawnShop.label .. " — Owner: " .. OwnerGang, isMenuHeader = true })
+        table.insert(entries, { header = "Start House Robbery", txt = "Spawn Burrito and assign houses", params = { event = 'hd_pawnrobbery:client:_start' } })
+        table.insert(entries, { header = "Sell Items (Premium)", txt = "+50% price for gang owners", params = { event = 'hd_pawnrobbery:client:_sell' } })
+        if isOwner then
+            if RobberyState.vanNetId and RobberyState.vanNetId ~= 0 then
+                table.insert(entries, { header = "Return Van", txt = "Deletes the job vehicle", params = { event = 'hd_pawnrobbery:client:_return' } })
+            end
+        end
+    end
+    table.insert(entries, { header = "Close", params = { event = 'qb-menu:client:closeMenu' } })
+
+    if usingQBMenu then
+        exports['qb-menu']:openMenu(entries)
+    elseif usingOxLib and lib and lib.registerContext then
+        local ctx = { id = 'hd_pawn_tablet', title = Config.PawnShop.label, options = {} }
+        for _, e in ipairs(entries) do
+            if e.isMenuHeader then
+                table.insert(ctx.options, { title = e.header, description = e.txt or '', disabled = true })
+            else
+                table.insert(ctx.options, {
+                    title = e.header, description = e.txt or '', disabled = e.disabled or false,
+                    onSelect = function()
+                        if e.params and e.params.event == 'hd_pawnrobbery:client:_buy' then purchasePawn()
+                        elseif e.params and e.params.event == 'hd_pawnrobbery:client:_start' then startRobbery()
+                        elseif e.params and e.params.event == 'hd_pawnrobbery:client:_sell' then openPremiumSell()
+                        elseif e.params and e.params.event == 'hd_pawnrobbery:client:_return' then returnVan()
+                        end
+                    end
+                })
+            end
+        end
+        lib.registerContext(ctx); lib.showContext('hd_pawn_tablet')
+    else
+        -- fallback: notify and simple actions via commands
+        QBCore.Functions.Notify("Use /pawntablet buy|start|sell|return", "primary")
+    end
+end
+
+RegisterNetEvent('hd_pawnrobbery:client:_buy', purchasePawn)
+RegisterNetEvent('hd_pawnrobbery:client:_start', startRobbery)
+RegisterNetEvent('hd_pawnrobbery:client:_sell', openPremiumSell)
+RegisterNetEvent('hd_pawnrobbery:client:_return', returnVan)
+
+-- Allow qb-target to use event-based option (compat)
+RegisterNetEvent('hd_pawnrobbery:client:OpenTablet', function()
+    openTabletMenu()
+end)
+
+
+-- qb-target or 3D prompt at tablet
+
+-- House interaction loop
+CreateThread(function()
+    while true do
+        if not isLoggedIn or not RobberyState.active then
+            Wait(1000)
+        else
+            local sleep = 500
+            local p = getPedCoords()
+            if p and RobberyState.route and RobberyState.current and RobberyState.current <= #RobberyState.route then
+                local houseIndex = RobberyState.route[RobberyState.current]
+                local house = Config.Houses[houseIndex]
+                local hcoords = house and house.coords or nil
+                local dist = safeDist(p, hcoords)
+                if dist and dist <= (Config.InteractDist or 2.0) then
+                    sleep = 0
+                    DrawText3D(hcoords.x, hcoords.y, hcoords.z+0.2, "[E] Pry (Crowbar)")
+                    if IsControlJustPressed(0, 38) then
+                        -- cooldown guard
+                        local now = GetGameTimer()
+                        if RobberyState.startedAt > 0 and (now - RobberyState.startedAt) < (RobberyState.cooldownMs or 5000) then
+                            QBCore.Functions.Notify(Locale.cooldown_wait, 'error')
+                        else
+                            RobberyState.startedAt = now
+                            if Config.RequireCrowbar then
+                                QBCore.Functions.TriggerCallback('hd_pawnrobbery:server:HasItem', function(has)
+                                    if not has then
+                                        QBCore.Functions.Notify(Locale.need_crowbar, 'error')
+                                        return
+                                    end
+                                    -- progress
+                                    local duration = Config.RobTimeMs or 60000
+                                    if usingProgressBar then
+                                        QBCore.Functions.Progressbar('hd_crowbar_house', Locale.pry_label, duration, false, true,
+                                            { disableMovement = true, disableCarMovement = true, disableMouse = false, disableCombat = true },
+                                            {}, function() -- done
+                                                TriggerServerEvent('hd_pawnrobbery:server:FinishHouse', houseIndex, RobberyState.current)
+                                            end, function() -- cancel
+                                                QBCore.Functions.Notify("You stopped.", "error")
+                                            end
+                                        )
+                                    elseif usingOxLib and lib and lib.progressBar then
+                                        local ok = lib.progressBar({ duration = duration, label = Locale.pry_label, useWhileDead = false, canCancel = true })
+                                        if ok then
+                                            TriggerServerEvent('hd_pawnrobbery:server:FinishHouse', houseIndex, RobberyState.current)
+                                        else
+                                            QBCore.Functions.Notify("You stopped.", "error")
+                                        end
+                                    else
+                                        -- simple wait fallback
+                                        local t = GetGameTimer()
+                                        while GetGameTimer() - t < duration do
+                                            Wait(0)
+                                            DisableControlAction(0, 24, true)
+                                            DisableControlAction(0, 25, true)
+                                            DisableControlAction(0, 21, true)
+                                            DisableControlAction(0, 22, true)
+                                        end
+                                        TriggerServerEvent('hd_pawnrobbery:server:FinishHouse', houseIndex, RobberyState.current)
+                                    end
+                                end, Config.CrowbarItem)
+                            else
+                                -- no crowbar required
+                                local duration = Config.RobTimeMs or 60000
+                                if usingProgressBar then
+                                    QBCore.Functions.Progressbar('hd_crowbar_house', Locale.pry_label, duration, false, true,
+                                        { disableMovement = true, disableCarMovement = true, disableMouse = false, disableCombat = true },
+                                        { animDict = "mini@safe_cracking", anim = "dial_turn_anti_fast_1", flags = 49 },
+                                        {}, {}, function()
+                                            TriggerServerEvent('hd_pawnrobbery:server:FinishHouse', houseIndex, RobberyState.current)
+                                        end, function()
+                                            QBCore.Functions.Notify("You stopped.", "error")
+                                        end
+                                    )
+                                else
+                                    local t = GetGameTimer()
+                                    while GetGameTimer() - t < duration do
+                                        Wait(0)
+                                        DisableControlAction(0, 24, true)
+                                        DisableControlAction(0, 25, true)
+                                        DisableControlAction(0, 21, true)
+                                        DisableControlAction(0, 22, true)
+                                    end
+                                    TriggerServerEvent('hd_pawnrobbery:server:FinishHouse', houseIndex, RobberyState.current)
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            Wait(sleep)
+        end
+    end
+end)
+
+-- Vehicle raiding loop - find nearby vehicles with boot access
+CreateThread(function()
+    while true do
+        if not isLoggedIn or not RobberyState.active then
+            Wait(1000)
+        else
+            local sleep = 500
+            local p = getPedCoords()
+            if p then
+                -- Find nearby vehicles
+                local vehicle = GetClosestVehicle(p.x, p.y, p.z, 20.0, 0, 0)
+                if vehicle and vehicle ~= 0 and DoesEntityExist(vehicle) then
+                    -- Check if vehicle has boot/truck access
+                    local vehicleCoords = GetEntityCoords(vehicle)
+                    local dist = safeDist(p, vehicleCoords)
+
+                    -- Check if vehicle is unlocked OR is our pawn shop vehicle model (exception)
+                    local vehicleModel = GetEntityModel(vehicle)
+                    local isPawnShopVehicle = vehicleModel == GetHashKey(Config.VanModel or 'gburrito')
+                    local canRob = isPawnShopVehicle or GetVehicleDoorLockStatus(vehicle) == 0
+
+                    if dist and dist <= (Config.InteractDist or 2.0) and canRob then
+                        -- Get boot/truck position
+                        local isDelivery = IsThisModelAnDelivery(vehicle) or IsThisModelATruck(vehicle) or IsThisModelADeliveryBike(vehicle)
+                        local bootBone = GetEntityBoneIndexByName(vehicle, 'boot') ~= -1
+                        local hatchBone = GetEntityBoneIndexByName(vehicle, 'exhaust') ~= -1
+
+                        if bootBone or hatchBone or isDelivery then
+                            sleep = 0
+                            local label = isDelivery and "[E] Loot Delivery Truck" or "[E] Loot Vehicle Trunk"
+                            DrawText3D(vehicleCoords.x, vehicleCoords.y, vehicleCoords.z+0.8, label)
+
+                            if IsControlJustPressed(0, 38) then
+                                -- cooldown guard
+                                local now = GetGameTimer()
+                                if RobberyState.startedAt > 0 and (now - RobberyState.startedAt) < (RobberyState.cooldownMs or 5000) then
+                                    QBCore.Functions.Notify("Please wait before raiding another vehicle.", 'error')
+                                else
+                                    RobberyState.startedAt = now
+                                    if Config.RequireCrowbar then
+                                        QBCore.Functions.TriggerCallback('hd_pawnrobbery:server:HasItem', function(has)
+                                            if not has then
+                                                QBCore.Functions.Notify("You need a crowbar to break into vehicles.", 'error')
+                                                return
+                                            end
+                                            -- progress
+                                            local duration = math.random(30000, 45000) -- 30-45 seconds for vehicles
+                                            if usingProgressBar then
+                                    QBCore.Functions.Progressbar('hd_raiding_vehicle', "Breaking into vehicle...", duration, false, true,
+                                        { disableMovement = true, disableCarMovement = true, disableMouse = false, disableCombat = true },
+                                        {}, function() -- done
+                                            TriggerServerEvent('hd_pawnrobbery:server:FinishVehicleRobbery')
+                                        end, function() -- cancel
+                                            QBCore.Functions.Notify("You stopped breaking into the vehicle.", "error")
+                                        end
+                                    )
+                                            elseif usingOxLib and lib and lib.progressBar then
+                                                local ok = lib.progressBar({ duration = duration, label = "Breaking into vehicle...", useWhileDead = false, canCancel = true })
+                                                if ok then
+                                                    TriggerServerEvent('hd_pawnrobbery:server:FinishVehicleRobbery')
+                                                else
+                                                    QBCore.Functions.Notify("You stopped breaking into the vehicle.", "error")
+                                                end
+                                            else
+                                                -- simple wait fallback
+                                                local t = GetGameTimer()
+                                                while GetGameTimer() - t < duration do
+                                                    Wait(0)
+                                                    DisableControlAction(0, 24, true)
+                                                    DisableControlAction(0, 25, true)
+                                                    DisableControlAction(0, 21, true)
+                                                    DisableControlAction(0, 22, true)
+                                                end
+                                                TriggerServerEvent('hd_pawnrobbery:server:FinishVehicleRobbery')
+                                            end
+                                        end, Config.CrowbarItem)
+                                    else
+                                        -- no crowbar required
+                                        local duration = math.random(30000, 45000) -- 30-45 seconds for vehicles
+                                        if usingProgressBar then
+                                            QBCore.Functions.Progressbar('hd_raiding_vehicle', "Breaking into vehicle...", duration, false, true,
+                                                { disableMovement = true, disableCarMovement = true, disableMouse = false, disableCombat = true },
+                                                { animDict = "anim@amb@clubhouse@tutorial@bkr_tut_ig3@", anim = "machinic_loop_mechandplayer", flags = 49 },
+                                                {}, {}, function()
+                                                    TriggerServerEvent('hd_pawnrobbery:server:FinishVehicleRobbery')
+                                                end, function()
+                                                    QBCore.Functions.Notify("You stopped breaking into the vehicle.", "error")
+                                                end
+                                            )
+                                        else
+                                            local t = GetGameTimer()
+                                            while GetGameTimer() - t < duration do
+                                                Wait(0)
+                                                DisableControlAction(0, 24, true)
+                                                DisableControlAction(0, 25, true)
+                                                DisableControlAction(0, 21, true)
+                                                DisableControlAction(0, 22, true)
+                                            end
+                                            TriggerServerEvent('hd_pawnrobbery:server:FinishVehicleRobbery')
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            Wait(sleep)
+        end
+    end
+end)
+
+-- Commands fallback if no menus
+-- Door/Tablet interaction setup
+CreateThread(function()
+    local heading = Config.PawnShop.heading or 0.0
+
+    if usingTarget then
+        if Config.UseDoorTargets and Config.PawnShop.doors and #Config.PawnShop.doors > 0 then
+            for i, loc in ipairs(Config.PawnShop.doors) do
+                exports['qb-target']:AddBoxZone('hd_pawn_door_'..i, loc, 0.8, 1.4, {
+                    name = 'hd_pawn_door_'..i, heading = heading, debugPoly = false,
+                    minZ = loc.z - 1.0, maxZ = loc.z + 1.0
+                }, {
+                    options = {
+                        {
+                            icon = 'fas fa-truck', label = 'Start Home Robbery', type = 'client', event = 'hd_pawnrobbery:client:_start',
+                            canInteract = function(entity, distance, data)
+                                return true -- anyone can start robbery
+                            end
+                        },
+                        {
+                            icon = 'fas fa-dollar-sign', label = 'Sell Items', type = 'client', event = 'hd_pawnrobbery:client:_sellPublic',
+                            canInteract = function(entity, distance, data)
+                                return true -- public base-price sell
+                            end
+                        },
+                        {
+                            icon = 'fas fa-building', label = 'Buy Property', type = 'client', event = 'hd_pawnrobbery:client:_buy',
+                            canInteract = function(entity, distance, data)
+                                return OwnerGang == nil
+                            end
+                        }
+                    },
+                    distance = Config.PawnShop.interactDist or 2.0
+                })
+            end
+        end
+        if Config.UseTablet and Config.PawnShop.tablet then
+            local loc = Config.PawnShop.tablet
+            exports['qb-target']:AddBoxZone('hd_pawn_tablet', loc, 0.6, 0.6, {
+                name = 'hd_pawn_tablet', heading = heading, debugPoly = false, minZ = loc.z-1.0, maxZ = loc.z+1.0
+            }, {
+                options = {
+                    { icon = 'fas fa-truck', label = 'Start Home Robbery', type = 'client', event = 'hd_pawnrobbery:client:_start' },
+                    { icon = 'fas fa-dollar-sign', label = 'Sell Items', type = 'client', event = 'hd_pawnrobbery:client:_sellPublic' },
+                    { icon = 'fas fa-building', label = 'Buy Property', type = 'client', event = 'hd_pawnrobbery:client:_buy' }
+                },
+                distance = Config.PawnShop.interactDist or 2.0
+            })
+        end
+    else
+        -- Fallback E-prompt if qb-target is missing: use doors if provided, else tablet
+        while true do
+            if not isLoggedIn then Wait(1000) goto continue end
+            local sleep = 500
+            local p = getPedCoords()
+            local locList = (Config.UseDoorTargets and Config.PawnShop.doors and #Config.PawnShop.doors > 0) and Config.PawnShop.doors or { Config.PawnShop.tablet }
+            if p and locList then
+                for _, loc in ipairs(locList) do
+                    local d = safeDist(p, loc)
+                    if d and d <= (Config.PawnShop.interactDist or 2.0) then
+                        sleep = 0
+                        DrawText3D(loc.x, loc.y, loc.z+0.1, "[E] Open Pawn Menu")
+                        if IsControlJustPressed(0, 38) then
+                            openTabletMenu()
+                            break
+                        end
+                    end
+                end
+            end
+            Wait(sleep)
+            ::continue::
+        end
+    end
+end)
+
+
+
+-- Test command to end robbery
+RegisterCommand('endpawn', function()
+    if RobberyState.active then
+        TriggerServerEvent('hd_pawnrobbery:server:CancelRobbery', RobberyState.vanNetId)
+    else
+        QBCore.Functions.Notify('No active robbery.', 'primary')
+    end
+end)
+
+
+RegisterNetEvent('hd_pawnrobbery:client:UnlockVehicle', function(netId)
+    if netId and netId ~= 0 then
+        local veh = NetworkGetEntityFromNetworkId(netId)
+        if veh and veh ~= 0 and DoesEntityExist(veh) then
+            -- Client-side unlock as additional safeguard
+            SetVehicleDoorsLocked(veh, 1)
+            SetVehicleNeedsToBeHotwired(veh, false)
+        end
+    end
+end)
+
+RegisterNetEvent('hd_pawnrobbery:client:_sellPublic', function()
+    TriggerServerEvent('hd_pawnrobbery:server:SellToShop')
+end)
+
+-- Fallback command for opening pawn menu (only when near pawn shop)
+RegisterCommand('pawntablet', function(_, args)
+    local p = getPedCoords()
+    if not p then return end
+    local shopDist = nil
+    if Config.UseTablet and Config.PawnShop.tablet then
+        shopDist = #(p - Config.PawnShop.tablet)
+    end
+    if Config.PawnShop.doors then
+        for _, door in ipairs(Config.PawnShop.doors) do
+            local d = #(p - door)
+            if not shopDist or d < shopDist then shopDist = d end
+        end
+    end
+    if shopDist and shopDist > (Config.PawnShop.interactDist or 2.0) then return end
+
+    local sub = args[1]
+    if sub == 'buy' then
+        purchasePawn()
+    elseif sub == 'start' then
+        startRobbery()
+    elseif sub == 'sell' then
+        if OwnerGang then openPremiumSell() else TriggerEvent('hd_pawnrobbery:client:_sellPublic') end
+    elseif sub == 'return' then
+        returnVan()
+    else
+        openTabletMenu()
+    end
+end)

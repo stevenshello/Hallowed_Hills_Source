@@ -1,0 +1,15 @@
+-- qb-core/shared/items.lua
+-- Add this if your server does not already have a harness item.
+
+['harness'] = {
+    name = 'harness',
+    label = 'Racing Harness',
+    weight = 1000,
+    type = 'item',
+    image = 'harness.png',
+    unique = true,
+    useable = true,
+    shouldClose = true,
+    combinable = nil,
+    description = 'Keeps you planted when things get spicy.'
+},

@@ -1,0 +1,20 @@
+Hallowed Hills - qb-inventory Wax Direct Use V2
+=================================================
+
+Fixes cannabis wax showing a Use button but performing no action.
+
+Changed:
+- weed_wax, hh_wax, and legacy wax use now route directly to hh_drugs.
+- This bypasses silent failures caused by dynamic QBCore usable-item registration/order.
+- Shows an in-game error if hh_drugs is missing or the companion update is not installed.
+- Wax forces inventory close when used, including older stored stacks.
+- Keeps the cleaned player-facing wax tooltip from the prior build.
+
+Required companion resource:
+- hh_drugs_weed_lab_chain_v4_wax_direct_use or later
+
+Install/restart:
+restart hh_drugs
+restart qb-inventory
+
+Because qb-inventory contains client/NUI changes, fully reconnect after replacement.

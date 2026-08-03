@@ -1,0 +1,29 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,Ubuntu,Arial}
+.wrap{display:none;width:900px;max-width:95vw;margin:28px auto;background:#0e0e13;color:#eaeaea;border-radius:14px;box-shadow:0 10px 32px rgba(0,0,0,.55);padding:14px 16px}
+.header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #242434;padding-bottom:8px}
+.header h1{margin:0;font-size:20px}
+.header-actions{display:flex;gap:8px;align-items:center}
+button{background:#242434;border:0;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer}
+button.small{padding:4px 8px;font-size:12px}
+button.danger{background:#7a3a3a}
+button[disabled]{opacity:.45;cursor:not-allowed}
+.trees{display:grid;gap:12px;margin-top:12px}
+.tree{background:#15151f;border:1px solid #242434;border-radius:12px;padding:10px}
+.tree h2{margin:0 0 8px 0;font-size:18px}
+.tree .bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.node{display:flex;align-items:center;justify-content:space-between;padding:8px;border:1px solid #242434;border-radius:10px;margin:6px 0}
+.node .meta{opacity:.85;font-size:12px}
+.node button{background:#3a3a7a}
+.badge{background:#242434;color:#bbb;padding:2px 6px;border-radius:8px;margin-left:6px;font-size:11px}
+.grid{display:grid;grid-template-columns:1fr auto;gap:8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#111;border:1px solid #333;color:#fff;padding:8px 12px;border-radius:8px;display:none}
+.points{font-size:12px;opacity:.85}
+.prereq{font-size:12px;opacity:.75}
+.meta{font-size:12px;opacity:.7;margin-top:8px}
+
+/* Progress Bar Styles */
+.rank-info{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.rank{font-weight:bold;color:#4db8ff;font-size:14px}
+.xp{font-size:12px;color:#ccc}
+.progress-container{width:100%;height:8px;background:#242434;border-radius:4px;overflow:hidden;border:1px solid #333}
+.progress-bar{height:100%;background:linear-gradient(90deg,#4db8ff,#007acc);width:0%;transition:width 0.3s ease-in-out}

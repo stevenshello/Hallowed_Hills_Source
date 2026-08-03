@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hallowed Hills Character Flow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app hidden">
+    <div class="bg"></div>
+    <div class="grain"></div>
+
+    <header class="brand-bar">
+      <div class="brand">HALLOWED HILLS</div>
+      <div class="step-pill" id="stepLabel">Character Manager</div>
+    </header>
+
+    <main class="shell">
+      <section class="card screen" id="gateScreen">
+        <p class="eyebrow">Entry Verification</p>
+        <h2>Welcome to Hallowed Hills</h2>
+        <div class="terms-box">
+          <p>By entering, you agree to server rules and RP policy.</p>
+          <p>Continue to open your character slots.</p>
+        </div>
+        <div class="row">
+          <button class="btn btn-gold" id="continueBtn">Continue to Character Slots</button>
+        </div>
+      </section>
+
+      <section class="card screen" id="listScreen">
+        <p class="eyebrow">Character Select</p>
+        <h2>Choose Your Character</h2>
+        <div class="slots" id="slots"></div>
+        <div class="row">
+          <button class="btn btn-ghost" id="refreshBtn">Refresh</button>
+          <button class="btn btn-danger" id="disconnectBtn">Disconnect</button>
+        </div>
+      </section>
+
+      <section class="card screen" id="createScreen">
+        <p class="eyebrow">Character Creation</p>
+        <h2>Create Your Character</h2>
+        <div class="grid two">
+          <label><span>First Name</span><input id="firstName" placeholder="Joao" /></label>
+          <label><span>Last Name</span><input id="lastName" placeholder="Silva" /></label>
+        </div>
+        <div class="grid two">
+          <label><span>Birth Date (YYYY-MM-DD)</span><input id="birthdate" placeholder="1998-04-23" /></label>
+          <label><span>Gender</span><select id="gender"><option>Male</option><option>Female</option></select></label>
+        </div>
+        <div class="grid one">
+          <label><span>Nationality</span><input id="nationality" placeholder="American" /></label>
+        </div>
+        <div class="row">
+          <button class="btn btn-ghost" id="backToListBtn">Back</button>
+          <button class="btn btn-gold" id="createBtn">Create & Play</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="hint" id="hintText">This screen fully replaces QB multicharacter when enabled.</footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

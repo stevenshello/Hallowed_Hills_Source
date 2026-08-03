@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS `hh_warehouses` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `owner_identifier` VARCHAR(80) NOT NULL,
+  `owner_name` VARCHAR(80) NOT NULL,
+  `label` VARCHAR(32) NOT NULL,
+  `level` TINYINT NOT NULL,
+  `shared` LONGTEXT NULL,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `owner_identifier` (`owner_identifier`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

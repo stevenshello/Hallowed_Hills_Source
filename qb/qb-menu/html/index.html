@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hallowed Hills Menu</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./script.js" defer></script>
+</head>
+<body>
+    <main id="container" aria-hidden="true">
+        <div id="screenGlow"></div>
+
+        <section id="menuShell">
+            <div class="shellEdge shellEdgeTop"></div>
+            <div class="shellEdge shellEdgeBottom"></div>
+
+            <aside id="sideRail">
+                <div class="railLogo">HH</div>
+                <div class="railLine"></div>
+                <div class="railText">HALLOWED</div>
+            </aside>
+
+            <section id="panel">
+                <header id="brandBar">
+                    <div class="brandCopy">
+                        <div class="eyebrow"><span class="pulseDot"></span> Hallowed Hills Interface</div>
+                        <div id="contextTitle">City Menu</div>
+                        <div id="contextSub">Select an option below</div>
+                    </div>
+                    <div class="escPill">ESC</div>
+                </header>
+
+                <div id="buttons"></div>
+
+                <footer id="footerHint">
+                    <span><i class="fa-solid fa-arrow-up"></i><i class="fa-solid fa-arrow-down"></i> Navigate</span>
+                    <span><i class="fa-solid fa-turn-down"></i> Enter</span>
+                    <span><i class="fa-solid fa-xmark"></i> Close</span>
+                </footer>
+            </section>
+        </section>
+
+        <aside id="imageHover">
+            <div class="previewLabel">Preview</div>
+            <img id="image" alt="Preview" />
+        </aside>
+    </main>
+</body>
+</html>

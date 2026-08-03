@@ -1,0 +1,187 @@
+local function GetCore()
+    local ok, obj = pcall(function() return exports['hd-core']:GetCoreObject() end)
+    if ok and obj then return obj end
+    local ok2, obj2 = pcall(function() return exports['qb-core']:GetCoreObject() end)
+    if ok2 and obj2 then return obj2 end
+end
+local QBCore = GetCore()
+
+local jobState = {
+    active = false,
+    blip = nil,
+    dest = nil,
+    hqBlip = nil,
+    vehicle = nil
+}
+
+local function notify(msg, typ, time) TriggerEvent('QBCore:Notify', msg, typ or 'primary', time or 3500) end
+
+local function spawnPedAndTarget()
+    local pedHash = joaat(Config.HQ.pedModel)
+    RequestModel(pedHash) while not HasModelLoaded(pedHash) do Wait(0) end
+    local ped = CreatePed(0, pedHash, Config.HQ.coords.x, Config.HQ.coords.y, Config.HQ.coords.z - 1.0, Config.HQ.heading, false, false)
+    FreezeEntityPosition(ped, true)
+    SetEntityInvincible(ped, true)
+    SetBlockingOfNonTemporaryEvents(ped, true)
+
+    exports['qb-target']:AddTargetEntity(ped, {
+        options = {
+            {
+                icon = 'fa-solid fa-truck',
+                label = Config.Target.startLabel or 'Open Trucker Tycoon',
+                action = function()
+                    TriggerServerEvent('hd_trucker_tycoon:server:RequestProfile')
+                    Wait(150)
+                    TriggerEvent('hd_trucker_tycoon:client:OpenMenu')
+                end
+            },
+            {
+                icon = 'fa-solid fa-clipboard-check',
+                label = Config.Target.returnLabel or 'Finish / Return Truck',
+                action = function()
+                    if not jobState.active then
+                        notify('You have no active job.', 'error'); return
+                    end
+                    -- Arrived at HQ?
+                    if #(GetEntityCoords(PlayerPedId()) - Config.HQ.coords) > 30.0 then
+                        notify('Return to dispatcher area.', 'error'); return
+                    end
+                    -- ensure vehicle cleaned up client-side
+                    if jobState.vehicle and DoesEntityExist(jobState.vehicle) then
+                        SetEntityAsMissionEntity(jobState.vehicle, true, true)
+                        DeleteVehicle(jobState.vehicle)
+                    end
+                    jobState.vehicle = nil
+                    jobState.active = false
+                    if jobState.blip then RemoveBlip(jobState.blip) jobState.blip = nil end
+                    if jobState.hqBlip then RemoveBlip(jobState.hqBlip) jobState.hqBlip = nil end
+                    notify('Job ended.')
+                end
+            }
+        },
+        distance = 2.5
+    })
+end
+
+CreateThread(function()
+    -- HQ Blip (static)
+    local bl = AddBlipForCoord(Config.HQ.coords.x, Config.HQ.coords.y, Config.HQ.coords.z)
+    SetBlipSprite(bl, 477); SetBlipScale(bl, 0.8); SetBlipColour(bl, 38); SetBlipAsShortRange(bl, true)
+    BeginTextCommandSetBlipName('STRING'); AddTextComponentString('Trucker Tycoon HQ'); EndTextCommandSetBlipName(bl)
+    spawnPedAndTarget()
+end)
+
+RegisterNetEvent('hd_trucker_tycoon:client:Profile', function(profile)
+    -- store cached if you want; shown in menu
+    LocalPlayer.state.truckerProfile = profile
+end)
+
+RegisterNetEvent('hd_trucker_tycoon:client:OpenMenu', function()
+    local prof = LocalPlayer.state.truckerProfile or { level = 1, xp = 0, xpNext = 120, total = 0 }
+    local menu = {
+        { header = '🚚 Trucker Tycoon', txt = ('Level %d  |  XP %d / %d  |  Deliveries %d'):format(prof.level, prof.xp, prof.xpNext, prof.total), isMenuHeader = true }
+    }
+    for i, tier in ipairs(Config.Tiers) do
+        local locked = (prof.level < tier.requiredLevel)
+        menu[#menu+1] = {
+            header = (locked and ('🔒 %s (lvl %d)'):format(tier.name, tier.requiredLevel)) or ('%s'):format(tier.name),
+            txt = locked and 'Gain XP to unlock.' or 'Start a random route.',
+            disabled = locked,
+            params = { event = 'hd_trucker_tycoon:client:PickTier', args = i }
+        }
+    end
+    menu[#menu+1] = { header = 'Close', txt = '', params = { event = 'qb-menu:client:closeMenu' } }
+    exports['qb-menu']:openMenu(menu)
+end)
+
+RegisterNetEvent('hd_trucker_tycoon:client:PickTier', function(index)
+    exports['qb-menu']:closeMenu()
+    TriggerServerEvent('hd_trucker_tycoon:server:StartJob', index)
+end)
+
+local function setRouteBlip(pos, name)
+    if jobState.blip then RemoveBlip(jobState.blip) end
+blip = AddBlipForCoord(pos.x, pos.y, pos.z)
+SetBlipSprite(blip, 1)
+SetBlipColour(blip, 1)
+SetBlipScale(blip, 1.0)
+SetBlipAsShortRange(blip, true)
+BeginTextCommandSetBlipName("STRING")
+AddTextComponentSubstringPlayerName("blip")
+EndTextCommandSetBlipName(blip)
+local function spawnVehicle(model, coords, heading)
+    local hash = joaat(model)
+    RequestModel(hash) while not HasModelLoaded(hash) do Wait(0) end
+    local veh = CreateVehicle(hash, coords.x, coords.y, coords.z, heading or 0.0, true, false)
+    SetEntityAsMissionEntity(veh, true, true)
+    SetVehicleDirtLevel(veh, 0.0)
+    SetVehicleOnGroundProperly(veh)
+    SetVehicleNumberPlateText(veh, 'HDRP'..math.random(100,999))
+    TaskWarpPedIntoVehicle(PlayerPedId(), veh, -1)
+    SetVehicleEngineOn(veh, true, true, false)
+    return veh
+end
+
+RegisterNetEvent('hd_trucker_tycoon:client:BeginJob', function(data)
+    if jobState.active then notify('You already have an active job.', 'error'); return end
+    -- Spawn rental at HQ spawn pads near the ped
+    local spawn = Config.HQ.coords + vec3(4.5, 2.0, 0.0)
+    jobState.vehicle = spawnVehicle(data.vehModel, spawn, Config.HQ.heading)
+    jobState.active = true
+    jobState.dest = data.dest
+
+    setRouteBlip(data.dest, 'Delivery Destination')
+    notify(('Drive the %s to the marked location.'):format(data.vehLabel), 'success', 5500)
+end)
+
+-- Arrive & unload
+CreateThread(function()
+    while true do
+        Wait(500)
+        if jobState.active and jobState.dest then
+            local ped = PlayerPedId()
+            local dist = #(GetEntityCoords(ped) - jobState.dest)
+            if dist < 25.0 then
+                -- show hint briefly (only if vehicle moving slowly)
+                if IsPedInAnyVehicle(ped, false) then
+                    local veh = GetVehiclePedIsIn(ped, false)
+                    if GetEntitySpeed(veh) < 2.0 then
+                        exports['qb-core']:DrawText('[E] Unload Cargo', 'left')
+                        local start = GetGameTimer()
+                        while #(GetEntityCoords(PlayerPedId()) - jobState.dest) < 25.0 and GetVehiclePedIsIn(PlayerPedId(), false) == veh do
+                            if IsControlJustPressed(0, 38) then -- E
+                                exports['qb-core']:HideText()
+                                -- progress bar to unload (simple wait instead)
+                                Citizen.Wait(7000)
+                                if jobState.vehicle and DoesEntityExist(jobState.vehicle) then
+                                    -- compute damage: 0(clean) .. 100(wrecked)
+                                    local bh = GetVehicleBodyHealth(jobState.vehicle) -- 0..1000
+                                    if bh < 0 then bh = 0 end
+                                    local dmg = math.floor(100 - math.min(100, (bh / 10.0)))
+                                    local dx = #(Config.HQ.coords - jobState.dest)
+                                    TriggerServerEvent('hd_trucker_tycoon:server:CompleteJob', {
+                                        damage = dmg,
+                                        meterDistance = math.floor(dx)
+                                    })
+                                    -- set return
+                                    if jobState.blip then RemoveBlip(jobState.blip) jobState.blip = nil end
+                                    if jobState.hqBlip then RemoveBlip(jobState.hqBlip) end
+hqBlip = AddBlipForCoord(Config.HQ.coords.x, Config.HQ.coords.y, Config.HQ.coords.z)
+SetBlipSprite(hqBlip, 1)
+SetBlipColour(hqBlip, 1)
+SetBlipScale(hqBlip, 1.0)
+SetBlipAsShortRange(hqBlip, true)
+BeginTextCommandSetBlipName("STRING")
+AddTextComponentSubstringPlayerName("hqBlip")
+EndTextCommandSetBlipName(hqBlip)
+RegisterNetEvent('hd_trucker_tycoon:client:JobPaid', function(data)
+    notify(('Delivery complete! +$%d (deposit $%d refunded) | XP +%d | Distance %dm'):format(data.pay, data.deposit, data.xp, data.distance), 'success', 8000)
+    if data.newLevel then
+        local prof = LocalPlayer.state.truckerProfile or {}
+        prof.level = data.newLevel
+        prof.xp = (prof.xp or 0) + data.xp
+        prof.xpNext = prof.level and ( (prof.level+1)*(prof.level+1)*(Config.XPStep or 120) ) or 0
+        prof.total = (prof.total or 0) + 1
+        LocalPlayer.state.truckerProfile = prof
+    end
+end)

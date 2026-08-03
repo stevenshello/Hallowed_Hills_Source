@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hallowed Hills Fuel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main id="app" class="hidden">
+        <header class="brand">
+            <div class="sigil">HH</div>
+            <div>
+                <p class="overline">HALLOWED HILLS</p>
+                <h1 id="title">Fuel Station</h1>
+            </div>
+            <button class="close" id="close" aria-label="Close">×</button>
+        </header>
+
+        <section id="fuelScreen" class="screen hidden">
+            <div class="vehicle-line"><span id="vehicleName">Vehicle</span><span id="tankReadout"></span></div>
+            <div id="fuelTypes" class="type-grid"></div>
+            <div class="meter-row">
+                <label>Litres to purchase
+                    <input id="litres" type="number" min="1" step="0.1">
+                </label>
+                <button class="ghost" id="fillTank">Fill tank</button>
+            </div>
+            <p id="warning" class="warning hidden"></p>
+            <div class="summary">
+                <div><span>Price/L</span><strong id="pricePerLitre">$0.00</strong></div>
+                <div><span>Stock</span><strong id="fuelStock">--</strong></div>
+                <div><span>Total</span><strong id="fuelTotal">$0.00</strong></div>
+            </div>
+            <div class="buttons">
+                <button class="primary" data-pay="cash">Pay Cash</button>
+                <button class="primary" data-pay="bank">Pay Bank</button>
+            </div>
+            <button id="jerryCan" class="secondary">Purchase Jerry Can — $300</button>
+        </section>
+
+        <section id="stationScreen" class="screen hidden">
+            <div id="notOwned" class="hidden empty-state">
+                <h2>Available Property</h2>
+                <p>This station can be owned and supplied by a player business.</p>
+                <strong id="buyPrice"></strong>
+                <button id="purchaseStation" class="primary full">Purchase from Bank</button>
+            </div>
+            <div id="ownedByOther" class="hidden empty-state">
+                <h2>Privately Operated</h2>
+                <p>Owned by <strong id="ownerName"></strong></p>
+                <p class="muted">Fuel purchases at the pumps directly support this business.</p>
+            </div>
+            <div id="ownerDashboard" class="hidden">
+                <div class="summary dashboard">
+                    <div><span>Business Balance</span><strong id="balance"></strong></div>
+                    <div><span>Total Revenue</span><strong id="revenue"></strong></div>
+                    <div><span>Owner</span><strong id="dashboardOwner"></strong></div>
+                </div>
+                <h2>Storage Tanks & Pump Prices</h2>
+                <div id="tankGrid" class="tank-grid"></div>
+                <button id="savePrices" class="primary full">Save Pump Prices</button>
+                <div class="split-panels">
+                    <article class="panel">
+                        <h2>Withdraw Profits</h2>
+                        <label>Amount
+                            <input id="withdrawAmount" type="number" min="1" step="0.01" placeholder="0.00">
+                        </label>
+                        <button id="withdraw" class="secondary full">Deposit to Bank</button>
+                    </article>
+                    <article class="panel">
+                        <h2>Order Tanker Delivery</h2>
+                        <select id="deliveryFuel"></select>
+                        <select id="deliveryLitres"></select>
+                        <select id="deliveryPayment">
+                            <option value="business">Pay from Business</option>
+                            <option value="bank">Pay from Bank</option>
+                        </select>
+                        <button id="orderDelivery" class="primary full">Start Fuel Delivery</button>
+                    </article>
+                </div>
+                <article class="panel utility">
+                    <h2>Electric Utility Supply</h2>
+                    <p class="muted">Chargers use purchased utility reserve, not tanker deliveries.</p>
+                    <div class="inline">
+                        <select id="utilityLitres"></select>
+                        <select id="utilityPayment">
+                            <option value="business">Business Funds</option>
+                            <option value="bank">Bank Funds</option>
+                        </select>
+                        <button id="orderUtility" class="secondary">Purchase Supply</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>

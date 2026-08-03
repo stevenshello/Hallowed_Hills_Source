@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inside Track</title>
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+    <main id="track-app">
+        <section class="left-panel">
+            <h1>Inside Track</h1>
+            <p class="subhead">Pick your horse, place your chips, and watch the race live.</p>
+
+            <div class="stats">
+                <div class="stat">
+                    <span>Chip Balance</span>
+                    <strong id="chipCount">0</strong>
+                </div>
+                <div class="stat">
+                    <span>Limits</span>
+                    <strong id="betLimits">0 - 0</strong>
+                </div>
+            </div>
+
+            <div class="bet-box">
+                <label for="betInput">Bet Amount</label>
+                <input id="betInput" type="number" min="1" step="1" placeholder="Minimum bet preselected">
+                <div id="statusLine" class="status">Choose a horse to begin.</div>
+                <div class="actions">
+                    <button id="startRaceBtn" class="btn btn-primary">Start Race</button>
+                    <button id="refreshBtn" class="btn">Refresh Chips</button>
+                    <button id="closeBtn" class="btn">Close</button>
+                </div>
+            </div>
+
+            <div class="horse-header">
+                <span>Runners</span>
+                <span id="selectedHorseLabel">None selected</span>
+            </div>
+            <div id="horseList" class="horse-list"></div>
+        </section>
+
+        <section class="right-panel">
+            <div class="ticker">
+                <span>Race Feed</span>
+                <span id="raceStateLabel">Waiting</span>
+            </div>
+            <div id="raceSummary" class="summary">Place your bet to begin the race.</div>
+            <div id="trackBoard" class="track-board"></div>
+            <div id="resultCard" class="result-card hidden">
+                <h2>Result</h2>
+                <p id="resultMessage"></p>
+                <small id="resultMeta"></small>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            function hideAll() {
+                var app = document.getElementById('track-app');
+                document.documentElement.style.background = 'transparent';
+                document.body.style.background = 'transparent';
+                document.body.style.display = 'none';
+                document.body.style.pointerEvents = 'none';
+                document.body.classList.remove('visible');
+                if (app) {
+                    app.classList.remove('visible');
+                }
+            }
+
+            window.__hhHideAll = hideAll;
+            window.addEventListener('load', hideAll);
+            document.addEventListener('DOMContentLoaded', hideAll);
+        })();
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>

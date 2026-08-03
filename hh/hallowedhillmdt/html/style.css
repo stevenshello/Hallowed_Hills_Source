@@ -1,0 +1,166 @@
+:root {
+    --bg: #0f1720;
+    --panel: #16202b;
+    --panel-2: #1d2a38;
+    --text: #e6edf3;
+    --muted: #9fb0c2;
+    --accent: #4aa3ff;
+    --ok: #2ecc71;
+    --warn: #f1c40f;
+    --danger: #e74c3c;
+}
+
+* { box-sizing: border-box; font-family: Arial, sans-serif; }
+body { margin: 0; background: transparent; color: var(--text); }
+
+.hidden { display: none !important; }
+
+#app {
+    width: 100vw;
+    height: 100vh;
+    display: grid;
+    place-items: center;
+}
+
+.frame {
+    width: 1100px;
+    max-width: 95vw;
+    height: 720px;
+    max-height: 92vh;
+    background: var(--bg);
+    border: 2px solid #2d3f52;
+    border-radius: 10px;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    overflow: hidden;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--panel);
+}
+
+header h1 { margin: 0; font-size: 20px; }
+
+button {
+    border: 1px solid #2f4358;
+    background: #203142;
+    color: var(--text);
+    padding: 8px 12px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+button:hover { border-color: var(--accent); }
+
+nav {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--panel-2);
+    flex-wrap: wrap;
+}
+
+main { padding: 14px; overflow: auto; }
+
+.tab { display: none; }
+.tab.active { display: block; }
+
+.grid {
+    display: grid;
+    gap: 10px;
+}
+
+.grid.two { grid-template-columns: 1fr 1fr; }
+
+.card {
+    background: #14202b;
+    border: 1px solid #273847;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.card h3 { margin-top: 0; }
+
+input, select, textarea {
+    width: 100%;
+    padding: 8px;
+    margin: 4px 0 8px;
+    background: #0f1a24;
+    border: 1px solid #2a3c4f;
+    color: var(--text);
+    border-radius: 6px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border-bottom: 1px solid #253546;
+    padding: 6px;
+    text-align: left;
+    font-size: 13px;
+}
+
+.pill {
+    display: inline-block;
+    border-radius: 99px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.pill.active { background: #3a1d1d; color: #ffb4b4; }
+.pill.resolved { background: #1f3a2a; color: #aff0c5; }
+
+/* Criminal Code Section Styling */
+.chapter-section {
+    margin-bottom: 20px;
+    background: var(--panel-2);
+    border-radius: 8px;
+    padding: 12px;
+    border: 1px solid #2a3c4f;
+}
+
+.chapter-section h4 {
+    margin: 0 0 12px 0;
+    color: var(--accent);
+    font-size: 16px;
+    border-bottom: 1px solid #2a3c4f;
+    padding-bottom: 8px;
+}
+
+.charges-table {
+    width: 100%;
+    font-size: 12px;
+}
+
+.charges-table th {
+    background: var(--panel);
+    color: var(--accent);
+    font-weight: bold;
+    padding: 8px 6px;
+    border-bottom: 2px solid var(--accent);
+}
+
+.charges-table td {
+    padding: 6px;
+    border-bottom: 1px solid #253546;
+    vertical-align: top;
+}
+
+.charges-table tr:hover {
+    background: rgba(74, 163, 255, 0.1);
+}
+
+.charges-table td:nth-child(1) { width: 20%; } /* Section */
+.charges-table td:nth-child(2) { width: 12%; } /* Code */
+.charges-table td:nth-child(3) { width: 20%; } /* Charge */
+.charges-table td:nth-child(4) { width: 10%; } /* Fine */
+.charges-table td:nth-child(5) { width: 8%; }  /* Jail */
+.charges-table td:nth-child(6) { width: 30%; } /* Notes */

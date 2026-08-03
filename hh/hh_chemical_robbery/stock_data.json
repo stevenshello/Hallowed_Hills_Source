@@ -1,0 +1,1 @@
+{"stockData":{"chemicals_store":0,"pharmacy_store":10},"orderData":[{"quantity":10,"price":100,"reimbursed_timestamp":0,"reimbursed":false,"reimbursed_amount":0,"location_id":"pharmacy_store","player_citizenid":"NZP61769","money_type":"cash","timestamp":1779032120,"id":1}]}

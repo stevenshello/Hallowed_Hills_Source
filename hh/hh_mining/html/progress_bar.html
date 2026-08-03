@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANZUS XP Progress Bar</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: transparent;
+        }
+
+        #progress-container {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            z-index: 9999;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        #progress-container.visible {
+            display: flex;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        #progress-label {
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #progress-bar-outer {
+            width: 350px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        #progress-bar-inner {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00ff00, #00cc00);
+            transition: width 0.1s linear;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+
+        #progress-bar-inner.processing {
+            background: linear-gradient(90deg, #0080ff, #0066cc);
+            box-shadow: 0 0 10px rgba(0, 128, 255, 0.5);
+        }
+
+        #progress-text {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 12px;
+            margin-top: 5px;
+            font-family: monospace;
+        }
+
+        /* Custom scrollbar for progress text */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 480px) {
+            #progress-container {
+                width: 90vw;
+                bottom: 10px;
+            }
+            
+            #progress-bar-outer {
+                width: 90%;
+            }
+            
+            #progress-label {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="progress-container">
+        <div id="progress-label">Gathering Resources</div>
+        <div id="progress-bar-outer">
+            <div id="progress-bar-inner"></div>
+        </div>
+        <div id="progress-text">0% Complete</div>
+    </div>
+
+    <script>
+        let isProcessing = false;
+        let maxProgress = 100;
+        let currentProgress = 0;
+        let progressType = 'gathering';
+        let progressColor = {r: 0, g: 255, b: 0};
+
+        window.addEventListener('message', function(event) {
+            const data = event.data;
+
+            switch(data.action) {
+                case 'showProgressBar':
+                    showProgressBar(data.type, data.label, data.color);
+                    break;
+                case 'updateProgress':
+                    updateProgress(data.progress, data.max);
+                    break;
+                case 'hideProgressBar':
+                    hideProgressBar();
+                    break;
+            }
+        });
+
+        function showProgressBar(type, label, color) {
+            isProcessing = true;
+            progressType = type;
+            progressColor = color || {r: 0, g: 255, b: 0};
+            
+            // Update label
+            const progressLabel = document.getElementById('progress-label');
+            progressLabel.textContent = label || (type === 'gathering' ? 'Gathering Resources' : 'Processing Items');
+            
+            // Update progress bar color
+            const progressBar = document.getElementById('progress-bar-inner');
+            progressBar.style.background = `linear-gradient(90deg, rgb(${color.r}, ${color.g}, ${color.b}), rgb(${Math.floor(color.r * 0.8)}, ${Math.floor(color.g * 0.8)}, ${Math.floor(color.b * 0.8)}))`;
+            progressBar.style.boxShadow = `0 0 10px rgba(${color.r}, ${color.g}, ${color.b}, 0.5)`;
+            
+            // Add processing class for styling
+            if (type === 'processing') {
+                progressBar.classList.add('processing');
+            } else {
+                progressBar.classList.remove('processing');
+            }
+            
+            // Show container
+            const container = document.getElementById('progress-container');
+            container.classList.add('visible');
+            
+            // Reset progress
+            currentProgress = 0;
+            maxProgress = 100;
+            updateProgress(0, 100);
+        }
+
+        function updateProgress(current, max) {
+            if (!isProcessing) return;
+            
+            currentProgress = current;
+            maxProgress = max;
+            
+            const percentage = Math.min(100, Math.max(0, (current / max) * 100));
+            
+            const progressBar = document.getElementById('progress-bar-inner');
+            progressBar.style.width = percentage + '%';
+            
+            const progressText = document.getElementById('progress-text');
+            progressText.textContent = Math.round(percentage) + '% Complete';
+        }
+
+        function hideProgressBar() {
+            isProcessing = false;
+            currentProgress = 0;
+            maxProgress = 100;
+            
+            const container = document.getElementById('progress-container');
+            container.classList.remove('visible');
+            
+            // Reset progress bar
+            const progressBar = document.getElementById('progress-bar-inner');
+            progressBar.style.width = '0%';
+            
+            const progressText = document.getElementById('progress-text');
+            progressText.textContent = '0% Complete';
+        }
+
+        // Handle ESC key to cancel progress
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && isProcessing) {
+                // Send message to server to cancel progress
+                fetch(`https://qb-core/CancelProgress`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({})
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+-- hh_trailers server stub
+-- No database required. Vehicle strap/tow state uses replicated entity state bags.

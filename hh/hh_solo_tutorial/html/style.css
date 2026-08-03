@@ -1,0 +1,200 @@
+:root {
+    --primary: #8b5cf6;
+    --bg: rgba(8, 7, 14, 0.78);
+    --panel: rgba(18, 16, 28, 0.92);
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #f7f4ff;
+    --muted: #bdb6d7;
+    --good: #c4b5fd;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--text);
+    background: transparent;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.tutorial {
+    position: fixed;
+    left: 2.1rem;
+    top: 2.1rem;
+    width: 420px;
+    pointer-events: none;
+}
+
+.card {
+    position: relative;
+    overflow: hidden;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at top left, rgba(139, 92, 246, 0.28), transparent 34%),
+        linear-gradient(145deg, rgba(18, 16, 28, 0.96), rgba(7, 6, 12, 0.86));
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48), 0 0 34px rgba(139, 92, 246, 0.14);
+}
+
+.card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.08), transparent);
+    transform: translateX(-100%);
+    animation: sheen 4s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes sheen {
+    0%, 55% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.brand-row {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+}
+
+.ghost-mark {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--primary), #a78bfa);
+    color: white;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    box-shadow: 0 0 26px rgba(139, 92, 246, 0.38);
+}
+
+.brand,
+.subtitle {
+    margin: 0;
+}
+
+.brand {
+    font-weight: 900;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.subtitle {
+    margin-top: 0.1rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+.progress-wrap {
+    margin: 0.35rem 0 1rem;
+}
+
+.progress-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 1.1rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
+#progressText {
+    color: var(--good);
+    text-align: right;
+}
+
+.progress-bar {
+    height: 7px;
+    margin-top: 0.45rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    overflow: hidden;
+}
+
+#progressFill {
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--primary), #ddd6fe);
+    box-shadow: 0 0 18px rgba(139, 92, 246, 0.5);
+    transition: width 240ms ease;
+}
+
+h1 {
+    margin: 0;
+    font-size: 1.55rem;
+    line-height: 1.08;
+}
+
+#text {
+    margin: 0.75rem 0 0;
+    color: #ded8f5;
+    line-height: 1.45;
+    font-size: 0.94rem;
+}
+
+.hint {
+    min-height: 1.1rem;
+    margin: 0.7rem 0 0;
+    color: var(--good);
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+.keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 1rem;
+}
+
+.key-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.58rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+kbd {
+    min-width: 30px;
+    padding: 0.22rem 0.42rem;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 900;
+    text-align: center;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22);
+}
+
+.key-label {
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+@media (max-width: 900px) {
+    .tutorial {
+        width: calc(100vw - 2rem);
+        left: 1rem;
+        top: 1rem;
+    }
+}

@@ -1,0 +1,23 @@
+HH qb-banking PIN/conflict fix
+
+What changed:
+- Added Config.enableAtmInteractions = false by default.
+  This stops qb-banking from registering its own physical ATM qb-target/E interaction, so it will not hijack ATM use from benite-atm or another ATM resource.
+- Added Config.requireAtmPin = false by default.
+  If qb-banking ATM access is re-enabled later, it will open without asking for a bank-card PIN unless this is set true.
+- Updated client OpenATM() to respect Config.requireAtmPin instead of hard-forcing PIN entry.
+- Updated server openATM callback so bank_card/PIN is only required when Config.requireAtmPin is true.
+- Added positive amount validation server-side for withdraw/deposit/internal transfer/external transfer/open account to block negative/zero/nil amount exploits.
+- Added safer reason cleanup for transaction reasons.
+- Removed .github junk from the packaged server resource.
+
+Recommended setup with benite-atm:
+ensure qb-core
+ensure qb-menu
+ensure qb-input
+ensure qb-banking
+ensure benite-atm-master
+
+If you want qb-banking to handle physical ATMs instead of benite-atm:
+- set Config.enableAtmInteractions = true
+- leave Config.requireAtmPin = false if you still do not want PIN prompts
